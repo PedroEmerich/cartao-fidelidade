@@ -1,21 +1,29 @@
-# Cartão fidelidade na carteira — site de vendas
+# Cartão fidelidade na carteira — EMERICH Tech Solution
 
-Site de vendas do cartão fidelidade digital da EMERICH Tech Solution. O cartão vai para a Apple Wallet ou para a Google Wallet, sem que o cliente precise baixar app.
+Cartão fidelidade digital que vai para a Apple Wallet e para a Google Wallet, sem que o cliente precise baixar app.
 
-## O que tem aqui
+O sistema tem 4 partes:
 
-- `index.html`: a página de vendas, com os QRs dos 3 cartões de exemplo.
-- `demo/<loja>/`: a página de cada loja de exemplo (lava rápido, barbearia e sorveteria).
-- `demo/cartoes/*.pkpass`: os cartões de exemplo para iPhone, já assinados.
-- `qrcode.js`: biblioteca que gera os QRs. Os QRs se ajustam sozinhos ao endereço do site.
+| Parte | Endereço | Faz o quê |
+|---|---|---|
+| Consumidor | `/p/CODIGO` | lê a plaquinha, faz o cadastro e adiciona o cartão |
+| Balcão | `/balcao` | lê o QR do cartão pela câmera, dá selo e resgata prêmio |
+| Lojista | `/painel` | vê clientes e números, manda mensagens, configura o cartão e os avisos |
+| EMERICH | `/admin` | cadastra lojas, gera lotes de plaquinhas e liga plaquinha a loja |
 
-## Publicar no GitHub Pages
+Os cartões se atualizam sozinhos no celular: um selo novo, uma mensagem, o recado para quem sumiu, o presente de aniversário e o bônus de indicação.
 
-1. Abra **Settings > Pages**.
-2. Em **Source**, escolha **Deploy from a branch**.
-3. Escolha a branch `main` e a pasta `/ (root)`. Clique em **Save**.
-4. Em cerca de 1 minuto o site fica em `https://SEU-USUARIO.github.io/cartao-fidelidade/`.
+- **Guia de instalação:** [SETUP.md](SETUP.md) (Supabase + Vercel, sem VM).
+- **Página de vendas:** `index.html`, com os exemplos em `demo/`. Também funciona no GitHub Pages.
 
-## Contato
+## Estrutura
 
-No fim do `index.html`, preencha `WHATSAPP` (só números, com DDI e DDD, ex.: `5511999999999`) e `EMAIL`. Com isso aparecem os botões de contato.
+```
+index.html, demo/   página de vendas e cartões de exemplo
+app/                telas: cliente, balcão, painel, admin
+api/                funções da Vercel (public, pass, wallet, balcao, painel, admin, img, cron)
+lib/                regras, cartão Apple, Google Wallet, imagens, banco
+schema.sql          banco (rodar uma vez no Supabase)
+vercel.json         endereços e rotina diária
+dev/                servidor de teste local e gerador do arquivo de variáveis
+```

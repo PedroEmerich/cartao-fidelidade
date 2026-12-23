@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel da loja · cartão fidelidade</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app/ui.css">
+<style>
+.tpl{display:flex;flex-wrap:wrap;gap:8px}
+.tpl button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:38px}
+.prev{background:var(--gr);border-radius:16px;padding:14px}
+.nt{display:grid;grid-template-columns:38px 1fr;gap:10px;background:rgba(245,245,245,.95);border-radius:16px;padding:10px 12px;font-size:14px}
+.nt img{width:38px;height:38px;border-radius:9px}
+.plq{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.plq div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-weight:700}
+.plq svg{display:block;width:100%;height:auto}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="in"><b>EMERICH <span>Fidelidade</span></b><span class="who" id="me"></span><button id="out" class="hide">Sair</button></div>
+  <nav class="tabs hide" id="tb">
+    <button data-tab="inicio">Início</button><button data-tab="clientes">Clientes</button><button data-tab="mensagem">Mandar mensagem</button><button data-tab="config">Configurar</button><button data-tab="plaquinhas">Plaquinhas</button>
+  </nav>
+</div>
+
+<main>
+  <form class="login card" id="lg">
+    <h1>Painel da loja</h1>
+    <div><label for="le">E-mail</label><input id="le" type="email" autocomplete="username" required></div>
+    <div><label for="ls">Senha</label><input id="ls" type="password" autocomplete="current-password" required></div>
+    <button class="btn big" type="submit">Entrar</button>
+  </form>
+
+  <section id="tab-inicio" class="hide grid">
+    <div class="row"><h1 id="nm" style="flex:1"></h1><a class="btn dk" href="/balcao" id="tobal">Abrir balcão</a></div>
+    <div class="grid g4" id="kp"></div>
+    <div class="grid g2">
+      <div class="card"><h3>Selos por dia (14 dias)</h3><div style="margin-top:28px" class="bars" id="bars"></div><div class="blab" id="blab"></div></div>
+      <div class="card"><h3>Últimas mensagens</h3><div id="lm" class="grid" style="margin-top:12px;gap:10px"></div></div>
+    </div>
+  </section>
+
+  <section id="tab-clientes" class="hide grid">
+    <div class="row"><input id="fq" placeholder="Buscar nome ou WhatsApp" style="flex:1 1 220px"><select id="ff" style="flex:0 1 200px" aria-label="Filtro"><option value="">Todos</option><option value="sumidos">Sumidos</option><option value="cheios">Com prêmio liberado</option><option value="novos">Novos (30 dias)</option></select></div>
+    <p class="mute sm" id="fc"></p>
+    <div class="card scroll"><table class="stack"><thead><tr><th>Nome</th><th>WhatsApp</th><th>Selos</th><th>Visitas</th><th>Última visita</th><th>Sem vir</th></tr></thead><tbody id="tl"></tbody></table></div>
+  </section>
+
+  <section id="tab-mensagem" class="hide grid g2">
+    <form class="card grid" id="mf">
+      <h2>Mandar mensagem</h2>
+      <p class="mute sm">Aparece como notificação no celular de quem tem o cartão. Use poucas e boas: o Google limita a 3 por dia por cartão.</p>
+      <div><label for="mp">Para quem</label><select id="mp"><option value="todos">Todos os clientes</option><option value="sumidos">Quem está sumido</option><option value="aniversario">Aniversariantes do mês</option><option value="cheios">Quem tem prêmio para resgatar</option></select></div>
+      <div id="mdw" class="hide"><label for="md">Sumido há mais de (dias)</label><input id="md" type="number" min="1" max="365" value="21"></div>
+      <div><label for="mt">Mensagem</label><textarea id="mt" maxlength="200" required></textarea><p class="sm mute"><span id="mc">0</span>/200 · use {nome}, {selos}, {faltam}, {dias}</p></div>
+      <div class="tpl" id="tp"></div>
+      <button class="btn big" type="submit" id="ms">Enviar</button>
+    </form>
+    <div class="grid" style="align-content:start">
+      <div class="prev"><div class="nt"><img id="pi" alt=""><div><b id="pn"></b><br><span id="pt"></span></div></div></div>
+      <p class="mute sm">Prévia para um cliente chamado Rafael.</p>
+    </div>
+  </section>
+
+  <section id="tab-config" class="hide grid">
+    <form class="card grid" id="cf">
+      <h2>Cartão da loja</h2>
+      <div class="grid g3">
+        <div><label for="c_name">Nome</label><input id="c_name" required></div>
+        <div><label for="c_kind">Tipo de negócio</label><input id="c_kind"></div>
+        <div><label for="c_reward">Prêmio</label><input id="c_reward"></div>
+        <div><label for="c_goal">Selos para o prêmio</label><input id="c_goal" type="number" min="3" max="15"></div>
+        <div><label for="c_color">Cor</label><input id="c_color" type="color"></div>
+        <div><label for="c_icon">Ícone</label><select id="c_icon"></select></div>
+      </div>
+      <div><label for="c_rules">Regras (aparecem no verso do cartão)</label><textarea id="c_rules"></textarea></div>
+      <h2 style="margin-top:8px">Avisos automáticos</h2>
+      <div class="grid g2">
+        <div class="card grid"><label class="chk"><input type="checkbox" id="c_away_on">Recado para cliente sumido</label><div><label for="c_away_days">Depois de quantos dias</label><input id="c_away_days" type="number" min="3" max="180"></div><div><label for="c_away_msg">Recado</label><textarea id="c_away_msg"></textarea></div></div>
+        <div class="card grid"><label class="chk"><input type="checkbox" id="c_bday_on">Presente de aniversário</label><div><label for="c_bday_msg">Mensagem</label><textarea id="c_bday_msg"></textarea></div><label class="chk"><input type="checkbox" id="c_ref_on">Indicação de amigos (os dois ganham 1 selo)</label></div>
+      </div>
+      <h2 style="margin-top:8px">Aviso quando passar perto</h2>
+      <p class="mute sm">Coloque a localização da loja (no Google Maps, toque e segure no ponto e copie os números). O celular decide quando mostrar.</p>
+      <div class="grid g3">
+        <div><label for="c_lat">Latitude</label><input id="c_lat" inputmode="decimal" placeholder="-23.5505"></div>
+        <div><label for="c_lng">Longitude</label><input id="c_lng" inputmode="decimal" placeholder="-46.6333"></div>
+        <div><label for="c_near_text">Texto na tela bloqueada</label><input id="c_near_text"></div>
+      </div>
+      <div class="row"><button class="btn big" type="submit" style="width:auto;padding:0 28px">Salvar</button></div>
+    </form>
+    <div class="grid g2">
+      <form class="card grid" id="pf"><h2>PIN do balcão</h2><p class="mute sm">Código da loja para o balcão: <b id="slug"></b></p><div><label for="pp">Novo PIN (4 a 8 números)</label><input id="pp" type="password" inputmode="numeric" autocomplete="new-password"></div><button class="btn dk">Trocar PIN</button></form>
+      <form class="card grid" id="sf"><h2>Sua senha</h2><div><label for="sa">Senha atual</label><input id="sa" type="password" autocomplete="current-password"></div><div><label for="sn">Nova senha</label><input id="sn" type="password" autocomplete="new-password"></div><button class="btn dk">Trocar senha</button></form>
+    </div>
+  </section>
+
+  <section id="tab-plaquinhas" class="hide grid">
+    <div class="row noprint"><p class="mute" style="flex:1">Estas são as plaquinhas ligadas à sua loja. Quem lê vai para a página do seu cartão.</p><button class="btn dk" id="pr">Imprimir</button></div>
+    <div class="plq" id="pq"></div>
+  </section>
+</main>
+
+<script src="/qrcode.js"></script>
+<script src="/app/ui.js"></script>
+<script>
+{
+let token = keep.get("painel:token");
+let D = null, L = [];
+const TPL = {
+  todos: ["Horário vazio agora! {nome}, hoje tem desconto até as 17h.", "Novidade na loja! Vem conferir, {nome}."],
+  sumidos: ["{nome}, faz {dias} dias que não te vemos. Essa semana tem bônus para você!"],
+  aniversario: ["Feliz mês do aniversário, {nome}! Tem presente esperando por você."],
+  cheios: ["{nome}, seu prêmio está liberado! Vem resgatar."],
+};
+
+const show = tabs($("tb"), (n) => { if (n === "clientes") loadCli(); });
+
+function logout() { keep.del("painel:token"); token = null; location.hash = ""; boot(); }
+async function call(path, opt = {}) {
+  try { return await api(path, { ...opt, token }); }
+  catch (e) { if (e.status === 401) logout(); throw e; }
+}
+
+async function load() {
+  D = await call("/api/painel?a=resumo");
+  const l = D.loja, n = D.numeros;
+  $("me").textContent = l.name;
+  $("nm").textContent = l.name;
+  $("slug").textContent = l.slug;
+  $("kp").innerHTML = [
+    ["o", n.clientes, "cartões na carteira"], ["", n.selos30, "selos em 30 dias"], ["", n.ativos30, "clientes que vieram em 30 dias"], ["", n.sumidos, `sumidos há +${l.away_days} dias`],
+    ["", n.novos30, "novos em 30 dias"], ["", n.premios30, "prêmios resgatados em 30 dias"], ["", n.cheios, "com prêmio para resgatar"],
+  ].map(([c, v, t]) => `<div class="kpi ${c}"><b>${v}</b><span>${t}</span></div>`).join("");
+  const days = [];
+  for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0")); }
+  const by = Object.fromEntries(D.dias.map((x) => [x.dia, x.n]));
+  const max = Math.max(1, ...days.map((d) => by[d] || 0));
+  $("bars").innerHTML = days.map((d) => `<div style="height:${((by[d] || 0) / max) * 100}%">${by[d] ? `<span>${by[d]}</span>` : ""}</div>`).join("");
+  $("blab").innerHTML = days.map((d) => `<span>${d.slice(8)}</span>`).join("");
+  $("lm").innerHTML = D.mensagens.length ? D.mensagens.map((m) => `<div><b>${esc(m.body)}</b><br><span class="sm mute">${fmtDate(m.created_at)} · ${m.sent} cartões</span></div>`).join("") : '<p class="mute">Nenhuma mensagem ainda.</p>';
+  $("c_icon").innerHTML = D.icones.map((i) => `<option value="${i}">${{ car: "Carro", cut: "Tesoura", ice: "Sorvete", cup: "Café", paw: "Pata", star: "Estrela", bag: "Sacola", heart: "Coração", food: "Talheres", gym: "Academia" }[i] || i}</option>`).join("");
+  for (const k of ["name", "kind", "reward", "goal", "color", "icon", "rules", "away_days", "away_msg", "bday_msg", "lat", "lng", "near_text"]) $("c_" + k).value = l[k] ?? "";
+  for (const k of ["away_on", "bday_on", "ref_on"]) $("c_" + k).checked = !!l[k];
+  $("md").value = l.away_days;
+  $("pi").src = "/api/img?s=" + l.id + "&k=icon";
+  $("pn").textContent = l.name;
+  $("pq").innerHTML = D.plaquinhas.length ? D.plaquinhas.map((c) => `<div>${qrSvg(location.origin + "/p/" + c)}${esc(c)}</div>`).join("") : '<p class="mute">Nenhuma plaquinha ligada ainda. Fale com a EMERICH.</p>';
+  keep.set("balcao:token", token);
+  keep.set("balcao:loja", JSON.stringify({ nome: l.name, cor: l.color }));
+  tpl(); preview();
+}
+
+async function loadCli() {
+  const r = await call("/api/painel?a=clientes");
+  L = r.lista;
+  renderCli();
+}
+function renderCli() {
+  const q = $("fq").value.trim().toLowerCase(), f = $("ff").value, away = D.loja.away_days;
+  const qd = q.replace(/\D/g, "");
+  const rows = L.filter((c) => {
+    if (q && !c.nome.toLowerCase().includes(q) && !(qd && c.telefone.includes(qd))) return false;
+    const ds = daysSince(c.ultima || c.desde);
+    if (f === "sumidos") return ds > away;
+    if (f === "cheios") return c.cheio;
+    if (f === "novos") return daysSince(c.desde) <= 30;
+    return true;
+  });
+  $("fc").textContent = rows.length + " de " + L.length + " clientes";
+  $("tl").innerHTML = rows.slice(0, 500).map((c) => {
+    const ds = daysSince(c.ultima);
+    return `<tr><td><b>${esc(c.nome)}</b></td><td>${esc(phone(c.telefone))}</td><td>${c.selos}/${c.meta} ${c.cheio ? '<span class="pill o">prêmio</span>' : ""}${c.presente ? ' <span class="pill ok">presente</span>' : ""}</td><td>${c.visitas}</td><td>${fmtDate(c.ultima)}</td><td>${ds === null ? "—" : ds + " dias"}</td></tr>`;
+  }).join("") || '<tr><td colspan="6" class="mute">Nenhum cliente aqui.</td></tr>';
+}
+$("fq").oninput = renderCli;
+$("ff").onchange = renderCli;
+
+function tpl() {
+  $("mdw").classList.toggle("hide", $("mp").value !== "sumidos");
+  $("tp").innerHTML = (TPL[$("mp").value] || []).map((t, i) => `<button type="button" data-i="${i}">${esc(t.slice(0, 40))}…</button>`).join("");
+}
+function preview() {
+  const t = $("mt").value || "Sua mensagem aparece aqui.";
+  $("mc").textContent = $("mt").value.length;
+  const g = D ? D.loja.goal : 10;
+  $("pt").textContent = t.replaceAll("{nome}", "Rafael").replaceAll("{selos}", "6").replaceAll("{faltam}", String(g - 6)).replaceAll("{dias}", $("md").value || "21");
+}
+$("mp").onchange = tpl;
+$("tp").onclick = (e) => { const b = e.target.closest("button"); if (b) { $("mt").value = TPL[$("mp").value][b.dataset.i]; preview(); } };
+$("mt").oninput = preview;
+$("md").oninput = preview;
+$("mf").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("ms").disabled = true; $("ms").textContent = "Enviando…";
+  try {
+    const r = await call("/api/painel?a=mensagem", { method: "POST", data: { texto: $("mt").value, publico: $("mp").value, dias: $("md").value } });
+    toast("Mensagem enviada para " + r.enviados + " cartões.");
+    $("mt").value = ""; preview(); load();
+  } catch (err) { toast(err.message, true); }
+  finally { $("ms").disabled = false; $("ms").textContent = "Enviar"; }
+});
+
+$("cf").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const o = {};
+  for (const k of ["name", "kind", "reward", "goal", "color", "icon", "rules", "away_days", "away_msg", "bday_msg", "lat", "lng", "near_text"]) o[k] = $("c_" + k).value;
+  for (const k of ["away_on", "bday_on", "ref_on"]) o[k] = $("c_" + k).checked;
+  try { const r = await call("/api/painel?a=config", { method: "POST", data: o }); toast("Salvo." + (r.atualizados ? " " + r.atualizados + " cartões atualizados." : "")); load(); }
+  catch (err) { toast(err.message, true); }
+});
+$("pf").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try { await call("/api/painel?a=pin", { method: "POST", data: { pin: $("pp").value } }); $("pp").value = ""; toast("PIN trocado."); } catch (err) { toast(err.message, true); }
+});
+$("sf").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try { await call("/api/painel?a=senha", { method: "POST", data: { atual: $("sa").value, nova: $("sn").value } }); $("sa").value = $("sn").value = ""; toast("Senha trocada."); } catch (err) { toast(err.message, true); }
+});
+$("pr").onclick = () => print();
+
+$("lg").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  try {
+    const r = await api("/api/painel?a=login", { method: "POST", data: { email: $("le").value, senha: $("ls").value } });
+    token = r.token; keep.set("painel:token", token); $("ls").value = ""; boot();
+  } catch (err) { toast(err.message, true); }
+});
+$("out").onclick = logout;
+
+async function boot() {
+  const on = !!token;
+  $("lg").classList.toggle("hide", on);
+  $("tb").classList.toggle("hide", !on);
+  $("out").classList.toggle("hide", !on);
+  if (!on) { for (const s of document.querySelectorAll("[id^=tab-]")) s.classList.add("hide"); $("me").textContent = ""; return; }
+  try { await load(); show("inicio"); } catch (err) { toast(err.message, true); }
+}
+boot();
+}
+</script>
+</body>
+</html>

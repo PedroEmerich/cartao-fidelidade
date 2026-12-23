@@ -1,0 +1,46 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/p/:code",
+      "destination": "/app/cliente.html"
+    },
+    {
+      "source": "/i/:code",
+      "destination": "/app/cliente.html"
+    },
+    {
+      "source": "/api/wallet/:path*",
+      "destination": "/api/wallet?path=:path*"
+    },
+    {
+      "source": "/balcao",
+      "destination": "/app/balcao.html"
+    },
+    {
+      "source": "/painel",
+      "destination": "/app/painel.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/app/admin.html"
+    }
+  ],
+  "crons": [
+    {
+      "path": "/api/cron",
+      "schedule": "0 12 * * *"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/demo/cartoes/(.*)",
+      "headers": [
+        {
+          "key": "Content-Type",
+          "value": "application/vnd.apple.pkpass"
+        }
+      ]
+    }
+  ]
+}
