@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Entrar · EMERICH Fidelidade</title>
+<meta name="theme-color" content="#1b1e23">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/app/ui.css">
+<style>
+.art{position:relative;overflow:hidden;color:#fff;padding:48px 56px;display:flex;flex-direction:column;
+  background:radial-gradient(700px 500px at 0% 0%,rgba(255,106,0,.55),transparent 60%),radial-gradient(600px 500px at 100% 100%,rgba(255,150,70,.25),transparent 60%),linear-gradient(160deg,#20242a,#0f1114)}
+.art .brand{padding:0}
+.art h1{font-size:clamp(34px,3.6vw,52px);line-height:1.02;margin-top:auto;max-width:520px}
+.art h1 span{background:linear-gradient(90deg,#ff8b3d,#ffc08a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.art p{color:#b8bec7;max-width:440px;margin-top:16px;font-size:16px}
+.stack{position:relative;height:300px;margin:36px 0 30px}
+.stack .wcard{position:absolute;width:300px;left:6%;top:0;transform:rotate(-8deg);opacity:.95}
+.stack .wcard:nth-child(2){left:30%;top:40px;transform:rotate(4deg)}
+.stack .glass{position:absolute;right:4%;top:150px;width:250px;padding:12px 14px;border-radius:18px;background:rgba(255,255,255,.14);backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.2);font-size:13px;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.stack .glass b{display:block;font-size:13.5px}
+.feat{display:flex;gap:22px;flex-wrap:wrap;color:#c9ced5;font-size:13.5px}
+.feat span{display:flex;align-items:center;gap:8px}.feat svg{stroke:#ff8b3d;width:18px;height:18px}
+.form{display:grid;place-items:center;padding:32px 20px}
+.box{width:100%;max-width:420px;display:grid;gap:18px}
+.box .card{padding:30px;display:grid;gap:16px;background:rgba(255,255,255,.82)}
+.mbrand{display:none;color:var(--ink)}
+@media(max-width:900px){.mbrand{display:flex;justify-content:center}}
+.who-is{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.who-is div{border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;font-size:12px;color:var(--mute);background:rgba(255,255,255,.6)}
+.who-is b{display:block;color:var(--ink);font-size:13px}
+.who-is svg{display:block;margin:0 auto 4px;stroke:var(--or)}
+.pw{position:relative}.pw button{position:absolute;right:6px;top:50%;translate:0 -50%;border:0;background:none;color:var(--mute);cursor:pointer;width:36px;height:36px;display:grid;place-items:center}
+</style>
+</head>
+<body>
+<div class="auth">
+  <div class="art">
+    <div class="brand"><i data-ic="card"></i>EMERICH <span>Fidelidade</span></div>
+    <div class="stack" id="stk"></div>
+    <h1>Cartão fidelidade <span>na carteira</span> do celular.</h1>
+    <p>Selos pela câmera, recados automáticos e clientes voltando. Sem app, sem cartela de papel.</p>
+    <div class="feat" style="margin-top:26px"><span data-ic="check">Apple Wallet</span><span data-ic="check">Google Wallet</span><span data-ic="check">Avisos no celular</span></div>
+  </div>
+  <div class="form">
+    <div class="box">
+      <div class="brand mbrand"><i data-ic="card"></i>EMERICH <span style="color:var(--or)">Fidelidade</span></div>
+      <form class="card" id="f">
+        <div><h1>Entrar</h1><p class="mute" style="margin-top:6px">Uma tela para todo mundo. O sistema leva você para o lugar certo.</p></div>
+        <div><label for="u">Usuário</label><input id="u" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="E-mail ou código da loja" required></div>
+        <div><label for="p" id="pl">Senha</label><div class="pw"><input id="p" type="password" autocomplete="current-password" required><button type="button" id="eye" aria-label="Mostrar senha" data-ic="eye"></button></div></div>
+        <button class="btn big" id="go">Entrar</button>
+        <p class="sm mute" id="tip" role="status"></p>
+      </form>
+      <div class="who-is">
+        <div data-ic="store"><b>Dono</b>e-mail + senha</div>
+        <div data-ic="scan"><b>Balcão</b>código da loja + PIN</div>
+        <div data-ic="key"><b>EMERICH</b>admin + senha</div>
+      </div>
+    </div>
+  </div>
+</div>
+<script src="/qrcode.js"></script>
+<script src="/app/ui.js"></script>
+<script>
+icons();
+const P = { cut: "M6.5 3a3.5 3.5 0 0 1 3.2 4.9L12 10.2l7-7h3L9.7 15.5A3.5 3.5 0 1 1 7.9 14l2.3-2.3-2.3-2.3A3.5 3.5 0 1 1 6.5 3zm0 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm0 11a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm7.6-3.7L22 20.8h-3l-6.4-6.9z", car: "M5 11l1.6-4.4A2 2 0 0 1 8.5 5h7a2 2 0 0 1 1.9 1.6L19 11a2 2 0 0 1 2 2v4h-2v1.5a1.5 1.5 0 0 1-3 0V17H8v1.5a1.5 1.5 0 0 1-3 0V17H3v-4a2 2 0 0 1 2-2zm2.2 0h9.6l-1.2-3.6a.6.6 0 0 0-.6-.4H9a.6.6 0 0 0-.6.4zM6.5 15a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6zm11 0a1.3 1.3 0 1 0 0-2.6 1.3 1.3 0 0 0 0 2.6z" };
+const a = document.createElement("div"), b = document.createElement("div");
+walletCard(a, { nome: "Brilho Express", cor: "#E8441C", icone: "car", meta: 10, premio: "1 lavagem" }, P, 6, "Ana Souza");
+walletCard(b, { nome: "Navalha Barbearia", cor: "#16463C", icone: "cut", meta: 8, premio: "1 corte" }, P, 5, "Rafael Lima");
+$("stk").append(a.firstChild, b.firstChild);
+$("stk").insertAdjacentHTML("beforeend", '<div class="glass"><b>Navalha Barbearia</b>Rafael, faz 15 dias que não te vemos. Essa semana tem bônus! 💈</div>');
+
+const tip = () => {
+  const v = $("u").value.trim().toLowerCase();
+  const k = v === "admin" ? "admin" : v.includes("@") ? "dono" : v ? "balcao" : "";
+  $("pl").textContent = k === "balcao" ? "PIN do balcão" : "Senha";
+  $("p").inputMode = k === "balcao" ? "numeric" : "text";
+  $("tip").textContent = { admin: "Entrando como EMERICH (admin).", dono: "Entrando como dono da loja.", balcao: "Entrando no balcão da loja “" + v + "”." }[k] || "";
+};
+$("u").oninput = tip;
+$("eye").onclick = () => { $("p").type = $("p").type === "password" ? "text" : "password"; };
+$("f").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  $("go").disabled = true; $("go").textContent = "Entrando…";
+  try {
+    const r = await api("/api/login", { method: "POST", data: { usuario: $("u").value, senha: $("p").value } });
+    ses.set(r);
+    if (r.loja) keep.set("fid:loja", JSON.stringify(r.loja));
+    keep.set("fid:user", $("u").value.trim().toLowerCase());
+    const back = new URLSearchParams(location.search).get("volta");
+    const okBack = back && (r.papel === "admin" ? back === "/admin" : r.papel === "owner" ? ["/painel", "/balcao"].includes(back) : back === "/balcao");
+    location.href = okBack ? back : r.destino;
+  } catch (err) { toast(err.message, true); $("go").disabled = false; $("go").textContent = "Entrar"; }
+});
+const last = keep.get("fid:user"); if (last) { $("u").value = last; tip(); $("p").focus(); } else $("u").focus();
+</script>
+</body>
+</html>

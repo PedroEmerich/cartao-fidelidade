@@ -4,6 +4,7 @@ const cards = require("../lib/cards");
 const { handle, send, body, query, baseUrl, fail } = require("../lib/http");
 const { sign, need, check } = require("../lib/auth");
 const { digits } = require("../lib/text");
+const { ICONS } = require("../lib/images");
 
 module.exports = handle(async (req, res) => {
   const sql = db();
@@ -28,6 +29,13 @@ module.exports = handle(async (req, res) => {
     return c;
   };
   const out = (c, extra = {}) => ({ cliente: cards.view(s, c), reenviar: `${base}/api/pass?s=${c.serial}&t=${c.auth_token}`, ...extra });
+
+  if (a === "hoje" && req.method === "GET") {
+    const lista = await sql`select v.kind, v.created_at, c.name, c.serial, c.stamps from visits v join customers c on c.id = v.customer_id
+      where v.store_id = ${s.id} and v.created_at >= (date_trunc('day', now() at time zone 'America/Sao_Paulo') at time zone 'America/Sao_Paulo')
+      order by v.id desc limit 60`;
+    return send(res, 200, { loja: cards.look(s), papel: p.r, lista, desenhos: ICONS });
+  }
 
   if (a === "cliente" && req.method === "GET") return send(res, 200, out(await find(q.serial)));
 

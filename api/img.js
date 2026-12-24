@@ -8,6 +8,11 @@ module.exports = handle(async (req, res) => {
   if (!/^[0-9a-f-]{36}$/i.test(q.s || "")) fail(404, "Loja não encontrada.");
   const s = await cards.store(q.s);
   if (!s) fail(404, "Loja não encontrada.");
+  if (q.k === "bg" || q.k === "own") {
+    const r = img.raw(q.k === "bg" ? s.bg_img : s.icon_img);
+    if (!r) fail(404, "Sem imagem.");
+    return send(res, 200, r.buf, { "Content-Type": r.type, "Cache-Control": "public, max-age=86400" });
+  }
   const n = Math.max(0, Math.min(s.goal, Number(q.n) || 0));
   const buf =
     q.k === "glogo" ? img.glogo(s)

@@ -3,191 +3,232 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Admin · cartão fidelidade</title>
+<title>Admin · EMERICH Fidelidade</title>
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#1b1e23">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app/ui.css">
 <style>
-.sw{display:inline-block;width:18px;height:18px;border-radius:5px;vertical-align:-3px;margin-right:6px}
-.print{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
-.plate{background:#fff;border-radius:20px;overflow:hidden;border:1px solid var(--line);text-align:center;break-inside:avoid}
-.plate .t{background:var(--gr);color:#fff;padding:14px 12px}
-.plate .t b{display:block;font-size:22px;line-height:1.1}.plate .t span{font-size:13px;opacity:.85}
-.plate h3{margin:14px 12px 2px;font-size:18px}.plate p{margin:0 14px;font-size:13px;color:var(--mute)}
-.plate .q{width:70%;margin:10px auto 4px}.plate .q svg{display:block;width:100%;height:auto}
-.plate .c{font-size:12px;color:#888;padding-bottom:12px;letter-spacing:.06em}
-.plate .tag{display:inline-block;margin:2px 0 10px;background:var(--or);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
-@media print{.print{grid-template-columns:repeat(2,8.5cm);gap:.6cm;justify-content:center}.plate{border:1px solid #bbb}}
+.lg{width:38px;height:38px;border-radius:11px;flex:none;display:grid;place-items:center;overflow:hidden;box-shadow:var(--sh1)}
+.lg svg{width:22px;height:22px}.lg img{width:100%;height:100%;object-fit:cover}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:8px}
+.icons button{aspect-ratio:1;border-radius:13px;border:1px solid var(--line2);background:rgba(255,255,255,.85);cursor:pointer;display:grid;place-items:center;padding:0}
+.icons button svg{width:24px;height:24px}
+.icons button[aria-pressed=true]{border-color:var(--or);box-shadow:0 0 0 3px rgba(255,106,0,.2);background:#fff}
+dialog{border:0;padding:0;border-radius:22px;width:min(480px,92vw);background:rgba(255,255,255,.9);backdrop-filter:blur(20px);box-shadow:var(--sh3)}
+dialog::backdrop{background:rgba(10,12,15,.45);backdrop-filter:blur(3px)}
+dialog form{padding:24px;display:grid;gap:14px}
+.print{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px}
+.plate{background:#fff;border-radius:22px;overflow:hidden;border:1px solid var(--line);text-align:center;break-inside:avoid;box-shadow:var(--sh2)}
+.plate .t{background:linear-gradient(150deg,#22262c,#121417);color:#fff;padding:16px 12px;position:relative;overflow:hidden}
+.plate .t::after{content:"";position:absolute;width:160px;height:160px;right:-50px;top:-80px;background:radial-gradient(closest-side,rgba(255,106,0,.55),transparent)}
+.plate .t b{display:block;font-size:21px;line-height:1.1}.plate .t span{font-size:12.5px;opacity:.8}
+.plate h3{margin:14px 12px 2px;font-size:17px}.plate p{margin:0 14px;font-size:12.5px;color:var(--mute)}
+.plate .q{width:68%;margin:12px auto 6px}.plate .q svg{display:block;width:100%;height:auto}
+.plate .c{font-size:11.5px;color:#888;padding-bottom:12px;letter-spacing:.08em}
+.plate .tag{display:inline-block;margin:2px 0 10px;background:linear-gradient(180deg,#ff7d22,#ff6400);color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:4px 12px}
+@media print{.print{grid-template-columns:repeat(2,8.5cm);gap:.6cm;justify-content:center}.plate{box-shadow:none;border:1px solid #bbb}}
 </style>
 </head>
 <body>
-<div class="top">
-  <div class="in"><b>EMERICH <span>Admin</span></b><span class="who">Seu painel</span><button id="out" class="hide">Sair</button></div>
-  <nav class="tabs hide" id="tb"><button data-tab="lojas">Lojas</button><button data-tab="nova">Nova loja</button><button data-tab="plaq">Plaquinhas</button></nav>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><i data-ic="card"></i>EMERICH <span>Admin</span></div>
+    <nav class="nav">
+      <h4>Negócio</h4>
+      <button data-tab="lojas" data-ic="store">Lojas <span class="badge" id="nb"></span></button>
+      <button data-tab="nova" data-ic="plus">Nova loja</button>
+      <button data-tab="plaq" data-ic="qr">Plaquinhas</button>
+      <h4>Site</h4>
+      <a href="/" target="_blank" data-ic="link">Página de vendas</a>
+    </nav>
+    <div class="foot">
+      <div class="me"><div class="av" style="background:linear-gradient(140deg,var(--or),#ffa262)" data-ic="key"></div><div><b>EMERICH</b><small>Administrador</small></div></div>
+      <button class="out" id="out" data-ic="out">Sair</button>
+    </div>
+  </aside>
+  <div class="scrim"></div>
+  <div class="wrap">
+    <header class="bar">
+      <button class="menu" aria-label="Menu" data-ic="menu"></button>
+      <div class="ttl"><h1 id="bt">Lojas</h1><small id="bs"></small></div>
+      <button class="btn sm" data-go="nova" data-ic="plus">Nova loja</button>
+    </header>
+    <main>
+      <section id="tab-lojas" class="hide">
+        <div class="kpis" id="kp"></div>
+        <div class="card pad0">
+          <div class="row" style="padding:14px 16px;border-bottom:1px solid var(--line)"><h3 style="flex:1">Todas as lojas</h3><input id="sq" placeholder="Buscar loja" style="max-width:260px;min-height:38px"></div>
+          <div class="scroll"><table><thead><tr><th>Loja</th><th>Login do balcão</th><th>Dono</th><th>Clientes</th><th>Selos 30d</th><th>Plaquinhas</th><th>Situação</th><th></th></tr></thead><tbody id="tl"></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="tab-nova" class="hide">
+        <div class="split">
+          <form class="grid" id="nf" style="gap:18px">
+            <div class="card fs">
+              <div class="hd" style="margin:0"><span class="chip" data-ic="store"></span><h2>A loja</h2></div>
+              <div class="grid g2"><div><label for="n_nome">Nome da loja</label><input id="n_nome" required placeholder="Navalha Barbearia"></div><div><label for="n_tipo">Tipo</label><input id="n_tipo" placeholder="Barbearia"></div></div>
+              <div class="grid g2"><div><label for="n_premio">Prêmio</label><input id="n_premio" placeholder="1 corte grátis"></div><div><label for="n_meta">Selos para o prêmio</label><input id="n_meta" type="number" min="3" max="15" value="10"></div></div>
+              <div class="grid g2" style="grid-template-columns:120px 1fr"><div><label for="n_cor">Cor</label><input id="n_cor" type="color" value="#FF6A00"></div><div><label>Ícone</label><div class="icons" id="icg"></div></div></div>
+              <div><label for="n_regras">Regras (opcional)</label><textarea id="n_regras" placeholder="Cada visita vale 1 selo. Com {meta} selos você ganha {premio}."></textarea><p class="hint">Ícone próprio e imagem de fundo: o dono sobe no painel dele (ou você, em “Abrir painel”).</p></div>
+            </div>
+            <div class="card fs">
+              <div class="hd" style="margin:0"><span class="chip dk" data-ic="lock"></span><h2>Acesso do dono e do balcão</h2><button class="btn ln sm" type="button" id="ng" data-ic="spark">Sugerir senha e PIN</button></div>
+              <div class="grid g3"><div><label for="n_email">E-mail do dono</label><input id="n_email" type="email" autocomplete="off" required></div><div><label for="n_senha">Senha do dono</label><input id="n_senha" autocomplete="off" required></div><div><label for="n_pin">PIN do balcão</label><input id="n_pin" inputmode="numeric" autocomplete="off" required></div></div>
+              <p class="hint">Anote e passe para o dono. O dono entra com o e-mail; o balcão entra com o código da loja e o PIN, na mesma tela de login.</p>
+            </div>
+            <div class="row end"><button class="btn big" style="width:auto;padding:0 34px" data-ic="check">Criar loja</button></div>
+          </form>
+          <div class="sticky card dark glow fs"><h3>Prévia do cartão</h3><div id="pv"></div><p class="sm mute">É assim que o cliente vai ver na carteira.</p></div>
+        </div>
+      </section>
+
+      <section id="tab-plaq" class="hide">
+        <div class="grid g2 noprint">
+          <form class="card fs" id="gf"><div class="hd" style="margin:0"><span class="chip" data-ic="plus"></span><h2>Gerar lote</h2></div><p class="mute sm">Plaquinhas padrão, sem loja. Imprima antes e ligue quando fechar negócio.</p>
+            <div class="grid g2"><div><label for="gq">Quantidade</label><input id="gq" type="number" min="1" max="200" value="10"></div><div><label for="gl">Nome do lote</label><input id="gl" placeholder="Lote janeiro"></div></div>
+            <button class="btn dk">Gerar</button></form>
+          <form class="card fs" id="vf"><div class="hd" style="margin:0"><span class="chip" data-ic="link"></span><h2>Ligar plaquinha a uma loja</h2></div><p class="mute sm">Digite o código embaixo do QR (ou cole o link).</p>
+            <div class="grid g2"><div><label for="vc">Código</label><input id="vc" autocapitalize="characters" required></div><div><label for="vl">Loja</label><select id="vl"></select></div></div>
+            <button class="btn">Ligar</button></form>
+        </div>
+        <div class="row noprint">
+          <div class="seg" id="pf"><button data-f="livres" aria-pressed="true">Livres</button><button data-f="ligadas">Ligadas</button><button data-f="">Todas</button></div>
+          <label class="chk"><input type="checkbox" class="sw" id="pn">Nome da loja na plaquinha</label>
+          <span class="mute sm sp" id="pc"></span>
+          <button class="btn dk" id="pr" data-ic="print">Imprimir estas</button>
+        </div>
+        <div class="print" id="pg"></div>
+      </section>
+    </main>
+  </div>
 </div>
 
-<main>
-  <form class="login card" id="lg">
-    <h1>Admin</h1>
-    <div><label for="lp">Senha de admin</label><input id="lp" type="password" autocomplete="current-password" required></div>
-    <button class="btn big" type="submit">Entrar</button>
-  </form>
-
-  <section id="tab-lojas" class="hide grid">
-    <div class="grid g3" id="kp"></div>
-    <div class="card scroll"><table class="stack"><thead><tr><th>Loja</th><th>Código balcão</th><th>Dono</th><th>Clientes</th><th>Selos 30d</th><th>Plaquinhas</th><th></th></tr></thead><tbody id="tl"></tbody></table></div>
-    <form class="card grid hide" id="af">
-      <h2 id="an"></h2>
-      <p class="mute sm">Redefinir acesso. Deixe em branco o que não quer mudar.</p>
-      <div class="grid g2"><div><label for="as">Nova senha do dono</label><input id="as" type="text" autocomplete="off"></div><div><label for="ap">Novo PIN do balcão</label><input id="ap" inputmode="numeric" autocomplete="off"></div></div>
-      <div class="row"><button class="btn dk">Salvar acesso</button><button class="btn ln" type="button" id="atg"></button></div>
-    </form>
-  </section>
-
-  <section id="tab-nova" class="hide">
-    <form class="card grid" id="nf">
-      <h2>Nova loja</h2>
-      <div class="grid g3">
-        <div><label for="n_nome">Nome da loja</label><input id="n_nome" required></div>
-        <div><label for="n_tipo">Tipo</label><input id="n_tipo" placeholder="Lava rápido"></div>
-        <div><label for="n_premio">Prêmio</label><input id="n_premio" placeholder="1 lavagem simples"></div>
-        <div><label for="n_meta">Selos para o prêmio</label><input id="n_meta" type="number" min="3" max="15" value="10"></div>
-        <div><label for="n_cor">Cor</label><input id="n_cor" type="color" value="#FF6A00"></div>
-        <div><label for="n_icone">Ícone</label><select id="n_icone"></select></div>
-      </div>
-      <div><label for="n_regras">Regras (opcional)</label><textarea id="n_regras" placeholder="Cada visita vale 1 selo. Com {meta} selos você ganha {premio}."></textarea></div>
-      <h3>Acesso do dono e do balcão</h3>
-      <div class="grid g3">
-        <div><label for="n_email">E-mail do dono</label><input id="n_email" type="email" autocomplete="off" required></div>
-        <div><label for="n_senha">Senha inicial do dono</label><input id="n_senha" autocomplete="off" required></div>
-        <div><label for="n_pin">PIN do balcão</label><input id="n_pin" inputmode="numeric" autocomplete="off" required></div>
-      </div>
-      <div class="row"><button class="btn big" style="width:auto;padding:0 28px">Criar loja</button><button class="btn ln" type="button" id="ng">Sugerir senha e PIN</button></div>
-    </form>
-  </section>
-
-  <section id="tab-plaq" class="hide grid">
-    <div class="grid g2 noprint">
-      <form class="card grid" id="gf"><h2>Gerar lote</h2><p class="mute sm">Plaquinhas padrão, sem loja. Você imprime antes e liga a uma loja quando fechar negócio.</p>
-        <div class="grid g2"><div><label for="gq">Quantidade</label><input id="gq" type="number" min="1" max="200" value="10"></div><div><label for="gl">Nome do lote (opcional)</label><input id="gl" placeholder="Lote janeiro"></div></div>
-        <button class="btn dk">Gerar</button></form>
-      <form class="card grid" id="vf"><h2>Ligar plaquinha a uma loja</h2><p class="mute sm">Digite o código impresso embaixo do QR (ou cole o link).</p>
-        <div class="grid g2"><div><label for="vc">Código</label><input id="vc" autocapitalize="characters" required></div><div><label for="vl">Loja</label><select id="vl"></select></div></div>
-        <button class="btn">Ligar</button></form>
-    </div>
-    <div class="row noprint">
-      <select id="pf" style="flex:0 1 220px" aria-label="Filtro"><option value="livres">Livres</option><option value="ligadas">Ligadas</option><option value="">Todas</option></select>
-      <label class="chk"><input type="checkbox" id="pn">Mostrar nome da loja na plaquinha</label>
-      <span class="mute sm" id="pc" style="flex:1"></span>
-      <button class="btn dk" id="pr">Imprimir estas</button>
-    </div>
-    <div class="print" id="pg"></div>
-  </section>
-</main>
+<dialog id="dl"><form method="dialog" id="af">
+  <div class="row"><h2 id="an" style="flex:1"></h2><button class="btn gh sm" value="x" data-ic="x"></button></div>
+  <p class="mute sm">Redefinir acesso. Deixe em branco o que não quer mudar.</p>
+  <div class="grid g2"><div><label for="as">Nova senha do dono</label><input id="as" autocomplete="off"></div><div><label for="ap">Novo PIN do balcão</label><input id="ap" inputmode="numeric" autocomplete="off"></div></div>
+  <div class="row"><button class="btn dk" value="save" id="asv">Salvar acesso</button><span class="sp"></span><button class="btn ln" value="tg" id="atg"></button></div>
+</form></dialog>
 
 <script src="/qrcode.js"></script>
 <script src="/app/ui.js"></script>
 <script>
 {
-let token = keep.get("admin:token");
-let S = [], P = [], icons = [], sel = null;
-const ICON_PT = { car: "Carro", cut: "Tesoura", ice: "Sorvete", cup: "Café", paw: "Pata", star: "Estrela", bag: "Sacola", heart: "Coração", food: "Talheres", gym: "Academia" };
-
-const show = tabs($("tb"), (n) => { if (n === "plaq") loadPlates(); });
-function logout() { keep.del("admin:token"); token = null; boot(); }
+const token = ses.need("admin");
+let S = [], P = [], D = {}, icons = [], sel = null, pf = "livres", icon = "star";
+const TITLES = { lojas: ["Lojas", "Seus clientes e como estão indo"], nova: ["Nova loja", "Cadastre um cliente novo"], plaq: ["Plaquinhas", "Gerar, ligar e imprimir"] };
+const show = shell({ titles: TITLES, onShow: (n) => { if (n === "plaq") loadPlates(); if (n === "nova") preview(); } });
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) show(b.dataset.go); });
+$("out").onclick = () => ses.out("admin");
 async function call(path, opt = {}) {
   try { return await api(path, { ...opt, token }); }
-  catch (e) { if (e.status === 401) logout(); throw e; }
+  catch (e) { if (e.status === 401) ses.out("admin"); throw e; }
 }
+const logo = (s) => s.tem_icone ? `<span class="lg"><img src="/api/img?s=${s.id}&k=own&v=${new Date(s.updated_at).getTime()}" alt=""></span>` : `<span class="lg" style="background:${esc(s.color)}"><svg viewBox="0 0 24 24"><path d="${D[s.icon] || ""}" fill="#fff"/></svg></span>`;
 
 async function loadStores() {
   const r = await call("/api/admin?a=lojas");
-  S = r.lista; icons = r.icones;
-  $("n_icone").innerHTML = icons.map((i) => `<option value="${i}">${ICON_PT[i] || i}</option>`).join("");
+  S = r.lista; icons = r.icones; D = r.desenhos;
   $("vl").innerHTML = '<option value="">— nenhuma (soltar) —</option>' + S.filter((s) => s.active).map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
-  const tot = S.reduce((a, s) => [a[0] + s.clientes, a[1] + s.selos30], [0, 0]);
-  $("kp").innerHTML = [["o", S.filter((s) => s.active).length, "lojas ativas"], ["", tot[0], "cartões de clientes"], ["", tot[1], "selos em 30 dias"]].map(([c, v, t]) => `<div class="kpi ${c}"><b>${v}</b><span>${t}</span></div>`).join("");
-  $("tl").innerHTML = S.length ? S.map((s, i) => `<tr><td><span class="sw" style="background:${esc(s.color)}"></span><b>${esc(s.name)}</b><br><span class="sm mute">${esc(s.kind)} · ${s.goal} selos · ${esc(s.reward)}</span>${s.active ? "" : ' <span class="pill">inativa</span>'}</td><td>${esc(s.slug)}</td><td>${esc(s.owner_email)}</td><td>${s.clientes}</td><td>${s.selos30}</td><td>${s.plaquinhas.map(esc).join(", ") || "—"}</td><td><button class="btn ln" data-i="${i}">Acesso</button></td></tr>`).join("") : '<tr><td colspan="7" class="mute">Nenhuma loja ainda. Crie em “Nova loja”.</td></tr>';
+  const tot = S.reduce((a, s) => [a[0] + s.clientes, a[1] + s.selos30, a[2] + s.plaquinhas.length], [0, 0, 0]);
+  $("nb").textContent = S.length || "";
+  $("kp").innerHTML = [["hero", "store", S.filter((s) => s.active).length, "lojas ativas"], ["", "card", tot[0], "cartões de clientes"], ["", "check", tot[1], "selos em 30 dias"], ["dk", "qr", tot[2], "plaquinhas ligadas"]]
+    .map(([c, i, v, t]) => `<div class="card kpi ${c}"><div class="ic">${ic(i)}</div><b>${v}</b><span>${t}</span></div>`).join("");
+  renderStores(); renderIcons();
 }
-$("tl").onclick = (e) => {
-  const b = e.target.closest("button[data-i]");
-  if (!b) return;
+function renderStores() {
+  const q = $("sq").value.trim().toLowerCase();
+  const rows = S.map((s, i) => [s, i]).filter(([s]) => !q || (s.name + s.slug + s.owner_email).toLowerCase().includes(q));
+  $("tl").innerHTML = rows.length ? rows.map(([s, i]) => `<tr><td style="min-width:250px"><div class="who">${logo(s)}<div><b>${esc(s.name)}</b><br><span class="xs mute">${esc(s.kind || "—")} · ${s.goal} selos · ${esc(s.reward)}</span></div></div></td>
+    <td><code>${esc(s.slug)}</code></td><td class="sm">${esc(s.owner_email)}</td><td><b>${s.clientes}</b></td><td>${s.selos30}</td>
+    <td class="sm">${s.plaquinhas.map(esc).join(", ") || '<span class="mute">—</span>'}</td>
+    <td>${s.active ? '<span class="pill ok"><span class="d"></span>Ativa</span>' : '<span class="pill bad"><span class="d"></span>Inativa</span>'}</td>
+    <td><div class="row" style="flex-wrap:nowrap"><button class="btn dk sm" data-p="${i}">${ic("eye")}Abrir painel</button><button class="btn ln sm" data-i="${i}">${ic("key")}Acesso</button></div></td></tr>`).join("")
+    : `<tr><td colspan="8"><div class="empty"><div class="ic">${ic("store")}</div><b>Nenhuma loja ainda</b><button class="btn sm" data-go="nova">Criar a primeira</button></div></td></tr>`;
+}
+$("sq").oninput = renderStores;
+$("tl").onclick = async (e) => {
+  const p = e.target.closest("button[data-p]");
+  if (p) {
+    try { const r = await call("/api/admin?a=entrar", { method: "POST", data: { id: S[p.dataset.p].id } }); ses.set({ papel: "owner", token: r.token }); open("/painel", "_blank"); }
+    catch (err) { toast(err.message, true); }
+    return;
+  }
+  const b = e.target.closest("button[data-i]"); if (!b) return;
   sel = S[b.dataset.i];
   $("an").textContent = sel.name;
   $("atg").textContent = sel.active ? "Desativar loja" : "Reativar loja";
-  $("af").classList.remove("hide");
-  $("af").scrollIntoView({ behavior: "smooth" });
+  $("as").value = $("ap").value = "";
+  $("dl").showModal();
 };
-$("af").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  try { await call("/api/admin?a=acesso", { method: "POST", data: { id: sel.id, senha: $("as").value || undefined, pin: $("ap").value || undefined } }); $("as").value = $("ap").value = ""; toast("Acesso atualizado."); }
-  catch (err) { toast(err.message, true); }
+$("dl").addEventListener("close", async () => {
+  const v = $("dl").returnValue;
+  try {
+    if (v === "save") { await call("/api/admin?a=acesso", { method: "POST", data: { id: sel.id, senha: $("as").value || undefined, pin: $("ap").value || undefined } }); toast("Acesso atualizado."); }
+    if (v === "tg") { await call("/api/admin?a=ativa", { method: "POST", data: { id: sel.id, ativa: !sel.active } }); toast(sel.active ? "Loja desativada." : "Loja reativada."); loadStores(); }
+  } catch (err) { toast(err.message, true); }
 });
-$("atg").onclick = async () => {
-  try { await call("/api/admin?a=ativa", { method: "POST", data: { id: sel.id, ativa: !sel.active } }); $("af").classList.add("hide"); loadStores(); }
-  catch (err) { toast(err.message, true); }
-};
 
+// nova loja
+function renderIcons() {
+  const c = $("n_cor").value;
+  $("icg").innerHTML = icons.map((i) => `<button type="button" data-i="${i}" aria-pressed="${i === icon}"><svg viewBox="0 0 24 24"><path d="${D[i]}" fill="${c}"/></svg></button>`).join("");
+}
+$("icg").onclick = (e) => { const b = e.target.closest("button"); if (b) { icon = b.dataset.i; renderIcons(); preview(); } };
+function preview() {
+  walletCard($("pv"), { nome: $("n_nome").value || "Sua loja", cor: $("n_cor").value, icone: icon, meta: Math.max(3, Math.min(15, +$("n_meta").value || 10)), premio: $("n_premio").value || "1 brinde" }, D, 3);
+}
+for (const id of ["n_nome", "n_premio", "n_meta"]) $(id).addEventListener("input", preview);
+$("n_cor").addEventListener("input", () => { renderIcons(); preview(); });
 const rnd = (abc, n) => Array.from(crypto.getRandomValues(new Uint32Array(n)), (x) => abc[x % abc.length]).join("");
 $("ng").onclick = () => { $("n_senha").value = rnd("abcdefghjkmnpqrstuvwxyz23456789", 10); $("n_pin").value = rnd("0123456789", 4); };
 $("nf").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const d = {};
-  for (const k of ["nome", "tipo", "premio", "meta", "cor", "icone", "regras", "email", "senha", "pin"]) d[k] = $("n_" + k).value;
+  const d = { icone: icon };
+  for (const k of ["nome", "tipo", "premio", "meta", "cor", "regras", "email", "senha", "pin"]) d[k] = $("n_" + k).value;
   try {
     const r = await call("/api/admin?a=loja", { method: "POST", data: d });
-    toast("Loja criada. Código do balcão: " + r.loja.slug);
-    $("nf").reset(); $("n_cor").value = "#FF6A00"; $("n_meta").value = 10;
+    toast("Loja criada! Login do balcão: " + r.loja.slug);
+    $("nf").reset(); $("n_cor").value = "#FF6A00"; $("n_meta").value = 10; icon = "star";
     await loadStores(); show("lojas");
   } catch (err) { toast(err.message, true); }
 });
 
-async function loadPlates() {
-  const r = await call("/api/admin?a=plaquinhas");
-  P = r.lista;
-  renderPlates();
-}
+// plaquinhas
+async function loadPlates() { const r = await call("/api/admin?a=plaquinhas"); P = r.lista; renderPlates(); }
 function renderPlates() {
-  const f = $("pf").value, nm = $("pn").checked;
-  const rows = P.filter((p) => (f === "livres" ? !p.store_id : f === "ligadas" ? !!p.store_id : true));
+  const nm = $("pn").checked;
+  const rows = P.filter((p) => (pf === "livres" ? !p.store_id : pf === "ligadas" ? !!p.store_id : true));
   $("pc").textContent = rows.length + " plaquinhas";
   $("pg").innerHTML = rows.map((p) => {
     const url = location.origin + "/p/" + p.code;
     const head = nm && p.loja ? `<b>${esc(p.loja)}</b><span>Cartão fidelidade</span>` : `<b>Cartão fidelidade</b><span>Sem baixar app</span>`;
     return `<div class="plate"><div class="t">${head}</div><h3>Ganhe seu cartão fidelidade</h3><p>Aponte a câmera do celular e adicione na Carteira.</p><div class="q">${qrSvg(url)}</div><span class="tag">iPhone e Android</span><div class="c">${esc(p.code)}${p.loja ? " · " + esc(p.loja) : ""}${p.label ? " · " + esc(p.label) : ""}</div></div>`;
-  }).join("") || '<p class="mute">Nenhuma plaquinha neste filtro.</p>';
+  }).join("") || `<div class="card empty" style="grid-column:1/-1"><div class="ic">${ic("qr")}</div><b>Nenhuma plaquinha neste filtro</b></div>`;
 }
-$("pf").onchange = renderPlates;
+const setPf = (f) => { pf = f; for (const x of $("pf").children) x.setAttribute("aria-pressed", x.dataset.f === f); renderPlates(); };
+$("pf").onclick = (e) => { const b = e.target.closest("button"); if (b) setPf(b.dataset.f); };
 $("pn").onchange = renderPlates;
 $("pr").onclick = () => print();
 $("gf").addEventListener("submit", async (e) => {
   e.preventDefault();
-  try { const r = await call("/api/admin?a=gerar", { method: "POST", data: { qtd: $("gq").value, lote: $("gl").value } }); toast(r.codigos.length + " plaquinhas criadas."); $("pf").value = "livres"; loadPlates(); }
+  try { const r = await call("/api/admin?a=gerar", { method: "POST", data: { qtd: $("gq").value, lote: $("gl").value } }); toast(r.codigos.length + " plaquinhas criadas."); await loadPlates(); setPf("livres"); }
   catch (err) { toast(err.message, true); }
 });
 $("vf").addEventListener("submit", async (e) => {
   e.preventDefault();
-  try { const r = await call("/api/admin?a=vincular", { method: "POST", data: { codigo: $("vc").value, loja: $("vl").value || null } }); toast($("vl").value ? "Plaquinha " + r.codigo + " ligada." : "Plaquinha " + r.codigo + " solta."); $("vc").value = ""; $("pf").value = $("vl").value ? "ligadas" : "livres"; loadPlates(); loadStores(); }
-  catch (err) { toast(err.message, true); }
+  try {
+    const r = await call("/api/admin?a=vincular", { method: "POST", data: { codigo: $("vc").value, loja: $("vl").value || null } });
+    toast($("vl").value ? "Plaquinha " + r.codigo + " ligada." : "Plaquinha " + r.codigo + " solta.");
+    const linked = !!$("vl").value; $("vc").value = "";
+    await loadPlates(); setPf(linked ? "ligadas" : "livres"); loadStores();
+  } catch (err) { toast(err.message, true); }
 });
 
-$("lg").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  try { const r = await api("/api/admin?a=login", { method: "POST", data: { senha: $("lp").value } }); token = r.token; keep.set("admin:token", token); $("lp").value = ""; boot(); }
-  catch (err) { toast(err.message, true); }
-});
-$("out").onclick = logout;
-
-async function boot() {
-  const on = !!token;
-  $("lg").classList.toggle("hide", on);
-  $("tb").classList.toggle("hide", !on);
-  $("out").classList.toggle("hide", !on);
-  if (!on) { for (const s of document.querySelectorAll("[id^=tab-]")) s.classList.add("hide"); return; }
-  try { await loadStores(); show("lojas"); } catch (err) { toast(err.message, true); }
-}
-boot();
+if (token) loadStores().then(() => show(TITLES[location.hash.slice(1)] ? location.hash.slice(1) : "lojas")).catch((err) => toast(err.message, true));
 }
 </script>
 </body>

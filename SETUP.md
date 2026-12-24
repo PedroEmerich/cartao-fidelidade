@@ -33,12 +33,25 @@ A configuração leva cerca de 20 minutos e só precisa ser feita uma vez.
 
 ## 3. Primeiro uso
 
-1. Abra `SEU-SITE/admin` e entre com o `ADMIN_PASSWORD` do arquivo.
+Todo mundo entra pela mesma tela, `SEU-SITE/entrar`. O sistema vê quem é e leva para a tela certa:
+
+| Quem | Usuário | Senha | Vai para |
+|---|---|---|---|
+| Você (EMERICH) | `admin` | `ADMIN_PASSWORD` do arquivo | `/admin` |
+| Dono da loja | e-mail do dono | senha do dono | `/painel` |
+| Balcão | código da loja (ex.: `barbearia-teste`) | PIN | `/balcao` |
+
+1. Abra `SEU-SITE/entrar` e entre como `admin`.
 2. Em **Nova loja**, cadastre a loja: nome, cor, ícone, prêmio, e-mail e senha do dono, e PIN do balcão.
 3. Em **Plaquinhas**, gere um lote, imprima e ligue uma plaquinha à loja (pelo código embaixo do QR).
 4. Leia a plaquinha com o iPhone, preencha o formulário e adicione o cartão.
-5. Abra `SEU-SITE/balcao` no celular da loja, entre com o código da loja e o PIN, leia o cartão e dê um selo. Em alguns segundos o cartão muda no iPhone.
-6. O dono acessa `SEU-SITE/painel` com o e-mail e a senha dele.
+5. No celular da loja, abra `SEU-SITE/entrar`, entre com o código da loja e o PIN, leia o cartão e dê um selo. Em alguns segundos o cartão muda no iPhone.
+6. O dono entra em `SEU-SITE/entrar` com o e-mail e a senha dele. No painel ele pode subir o próprio ícone e uma imagem de fundo para a cartela.
+7. Do admin, o botão **Abrir painel** abre o painel de qualquer loja sem precisar da senha do dono.
+
+Cada loja pode mandar **2 mensagens por dia**. Depois disso o botão some até a meia-noite. Os recados automáticos (sumido e aniversário) não contam.
+
+As colunas novas do banco (ícone e fundo) são criadas sozinhas na primeira vez que o sistema roda. Não precisa rodar o SQL de novo.
 
 ## Endereços
 
@@ -46,6 +59,7 @@ A configuração leva cerca de 20 minutos e só precisa ser feita uma vez.
 |---|---|
 | `/p/CODIGO` | consumidor, pelo QR da plaquinha |
 | `/i/codigo` | consumidor, pelo link de indicação |
+| `/entrar` | login único: dono, balcão e você |
 | `/balcao` | atendente |
 | `/painel` | dono da loja |
 | `/admin` | você (EMERICH) |

@@ -3,215 +3,410 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Painel da loja · cartão fidelidade</title>
+<title>Painel da loja · EMERICH Fidelidade</title>
+<meta name="theme-color" content="#1b1e23">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app/ui.css">
 <style>
 .tpl{display:flex;flex-wrap:wrap;gap:8px}
-.tpl button{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;min-height:38px}
-.prev{background:var(--gr);border-radius:16px;padding:14px}
-.nt{display:grid;grid-template-columns:38px 1fr;gap:10px;background:rgba(245,245,245,.95);border-radius:16px;padding:10px 12px;font-size:14px}
-.nt img{width:38px;height:38px;border-radius:9px}
-.plq{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.plq div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;font-weight:700}
-.plq svg{display:block;width:100%;height:auto}
+.tpl button{border:1px solid var(--line2);background:rgba(255,255,255,.8);border-radius:999px;padding:7px 13px;font-size:13px;cursor:pointer;font-weight:600;color:var(--ink2);transition:.15s}
+.tpl button:hover{border-color:var(--or);color:var(--or)}
+.quota{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.7);border:1px solid var(--line)}
+.quota .bars{display:flex;gap:5px}.quota .bars i{width:26px;height:8px;border-radius:99px;background:rgba(20,22,26,.1)}.quota .bars i.on{background:linear-gradient(90deg,var(--or),#ffa262)}
+.locked{display:grid;gap:6px;text-align:center;place-items:center;padding:22px;border-radius:16px;background:linear-gradient(150deg,#22262c,#15171b);color:#fff}
+.locked .ic{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;background:rgba(255,106,0,.2);color:#ffa262}
+.icons{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px}
+.icons button{aspect-ratio:1;border-radius:14px;border:1px solid var(--line2);background:rgba(255,255,255,.85);cursor:pointer;display:grid;place-items:center;transition:.15s;padding:0}
+.icons button svg{width:28px;height:28px}
+.icons button img{width:70%;height:70%;border-radius:10px;object-fit:cover}
+.icons button[aria-pressed=true]{border-color:var(--or);box-shadow:0 0 0 3px rgba(255,106,0,.2);background:#fff}
+.icons .up{border-style:dashed;color:var(--mute);font-size:11px;font-weight:700;gap:0}
+.icons .up svg{width:22px;height:22px;stroke:currentColor;fill:none}
+.colors{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.colors button{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line2);cursor:pointer}
+.colors input{width:52px;height:34px;min-height:0;border-radius:10px}
+.bgbox{position:relative;border-radius:16px;aspect-ratio:375/123;border:1.5px dashed var(--line2);display:grid;place-items:center;background:rgba(255,255,255,.6) center/cover;cursor:pointer;color:var(--mute);font-weight:700;overflow:hidden}
+.bgbox.has{border-style:solid;color:transparent}
+.bgbox span{display:flex;align-items:center;gap:8px}
+.sbar{position:sticky;bottom:16px;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(27,30,35,.88);backdrop-filter:blur(16px);color:#fff;box-shadow:var(--sh3)}
+.drawer .dots{display:flex;flex-wrap:wrap;gap:7px}
+.drawer .dots i{width:30px;height:30px;border-radius:50%;border:2px dashed #c9c6c1}
+.drawer .dots i.on{border:0;background:linear-gradient(140deg,var(--c),#1b1e23)}
+.stat{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat div{background:rgba(20,22,26,.04);border-radius:12px;padding:10px 12px}.stat b{display:block;font-size:18px}.stat small{color:var(--mute);font-size:12px}
+.plq{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:14px}
+.plq .card{text-align:center;font-weight:800;letter-spacing:.06em;padding:16px}
+.plq svg{display:block;width:100%;height:auto;margin-bottom:8px}
+.qa{display:grid;gap:10px}
+.qa a,.qa button{display:flex;align-items:center;gap:12px;padding:12px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.05);color:#fff;text-decoration:none;font-weight:600;cursor:pointer;text-align:left;width:100%}
+.qa a:hover,.qa button:hover{background:rgba(255,255,255,.1)}
+.qa .chip{background:rgba(255,106,0,.18);color:#ffa262}
 </style>
 </head>
 <body>
-<div class="top">
-  <div class="in"><b>EMERICH <span>Fidelidade</span></b><span class="who" id="me"></span><button id="out" class="hide">Sair</button></div>
-  <nav class="tabs hide" id="tb">
-    <button data-tab="inicio">Início</button><button data-tab="clientes">Clientes</button><button data-tab="mensagem">Mandar mensagem</button><button data-tab="config">Configurar</button><button data-tab="plaquinhas">Plaquinhas</button>
-  </nav>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><i data-ic="card"></i>EMERICH <span>Fidelidade</span></div>
+    <nav class="nav">
+      <h4>Loja</h4>
+      <button data-tab="inicio" data-ic="home">Início</button>
+      <button data-tab="clientes" data-ic="users">Clientes <span class="badge" id="nb"></span></button>
+      <button data-tab="mensagem" data-ic="send">Mandar mensagem</button>
+      <h4>Cartão</h4>
+      <button data-tab="config" data-ic="gear">Configurar cartão</button>
+      <button data-tab="plaquinhas" data-ic="qr">Plaquinhas</button>
+      <h4>Atendimento</h4>
+      <a href="/balcao" data-ic="scan">Abrir balcão</a>
+    </nav>
+    <div class="foot">
+      <div class="me"><div class="av" id="mav"></div><div style="min-width:0"><b id="mnm">…</b><small>Dono da loja</small></div></div>
+      <button class="out" id="out" data-ic="out">Sair</button>
+    </div>
+  </aside>
+  <div class="scrim"></div>
+  <div class="wrap">
+    <header class="bar">
+      <button class="menu" aria-label="Menu" data-ic="menu"></button>
+      <div class="ttl"><h1 id="bt">Início</h1><small id="bs"></small></div>
+      <a class="btn dk sm noprint" href="/balcao" data-ic="scan">Balcão</a>
+    </header>
+    <main>
+      <!-- INÍCIO -->
+      <section id="tab-inicio" class="hide">
+        <div class="kpis" id="kp"></div>
+        <div class="split wide">
+          <div class="card">
+            <div class="hd"><h3>Selos por dia</h3><span class="pill" id="tot14"></span></div>
+            <div class="chart" id="bars" style="--n:14"></div><div class="chart-x" id="blab" style="--n:14"></div>
+          </div>
+          <div class="card">
+            <div class="hd"><h3>Agora na loja</h3><span class="pill ok"><span class="d"></span>ao vivo</span></div>
+            <div class="list" id="act"></div>
+          </div>
+        </div>
+        <div class="grid g3">
+          <div class="card"><div class="hd"><h3>Clientes mais fiéis</h3></div><div class="list" id="top"></div></div>
+          <div class="card"><div class="hd"><h3>Últimas mensagens</h3><button class="btn gh sm" data-go="mensagem">Nova</button></div><div class="list" id="lm"></div></div>
+          <div class="card dark glow">
+            <div class="hd"><h3>Atalhos</h3></div>
+            <div class="qa">
+              <a href="/balcao"><span class="chip" data-ic="scan"></span>Dar selo no balcão</a>
+              <button data-go="mensagem"><span class="chip" data-ic="send"></span>Chamar clientes sumidos</button>
+              <button data-go="config"><span class="chip" data-ic="image"></span>Mudar visual do cartão</button>
+              <button data-go="plaquinhas"><span class="chip" data-ic="print"></span>Imprimir plaquinha</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- CLIENTES -->
+      <section id="tab-clientes" class="hide">
+        <div class="row">
+          <div style="position:relative;flex:1 1 260px"><input id="fq" placeholder="Buscar por nome ou WhatsApp" style="padding-left:40px"><span style="position:absolute;left:12px;top:12px;color:var(--mute)" data-ic="search"></span></div>
+          <div class="seg" id="ff"><button data-f="" aria-pressed="true">Todos</button><button data-f="sumidos">Sumidos</button><button data-f="cheios">Prêmio liberado</button><button data-f="novos">Novos</button></div>
+        </div>
+        <div class="split">
+          <div class="card pad0">
+            <div class="scroll"><table><thead><tr><th>Cliente</th><th>Selos</th><th>Visitas</th><th>Última visita</th><th>Situação</th></tr></thead><tbody id="tl"></tbody></table></div>
+            <p class="mute sm" id="fc" style="padding:12px 16px"></p>
+          </div>
+          <div class="card drawer sticky" id="dw"><div class="empty"><div class="ic" data-ic="users"></div><b>Escolha um cliente</b><span class="sm">Clique numa linha para ver os detalhes.</span></div></div>
+        </div>
+      </section>
+
+      <!-- MENSAGEM -->
+      <section id="tab-mensagem" class="hide">
+        <div class="split">
+          <form class="card fs" id="mf">
+            <div class="quota" id="qt"></div>
+            <div><label>Para quem</label><div class="seg" id="mp" style="flex-wrap:wrap"><button type="button" data-v="todos" aria-pressed="true">Todos</button><button type="button" data-v="sumidos">Sumidos</button><button type="button" data-v="aniversario">Aniversariantes</button><button type="button" data-v="cheios">Prêmio liberado</button></div></div>
+            <div id="mdw" class="hide"><label for="md">Sumido há mais de (dias)</label><input id="md" type="number" min="1" max="365" value="15" style="max-width:160px"></div>
+            <div><label for="mt">Mensagem</label><textarea id="mt" maxlength="200" required placeholder="Escreva o recado que vai aparecer no celular do cliente"></textarea>
+              <p class="hint"><span id="mc">0</span>/200 · Use <b>{nome}</b>, <b>{selos}</b>, <b>{faltam}</b>, <b>{dias}</b> e o sistema troca para cada cliente.</p></div>
+            <div><label>Ideias prontas</label><div class="tpl" id="tp"></div></div>
+            <div id="sendw"><button class="btn big" type="submit" id="ms" data-ic="send">Enviar agora</button></div>
+            <p class="hint" style="margin:0">Para proteger a conta, cada loja manda no máximo <b>2 mensagens por dia</b>. Os recados automáticos (sumido, aniversário) não entram nessa conta.</p>
+          </form>
+          <div class="sticky grid">
+            <div class="lock"><div class="t"><small id="ld"></small><b id="lt">9:41</b></div><div class="notif"><img id="pi" alt=""><div><b><span id="pn"></span><small>agora</small></b><span id="pt"></span></div></div></div>
+            <p class="mute sm" style="text-align:center">Prévia para um cliente chamado Rafael.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONFIG -->
+      <section id="tab-config" class="hide">
+        <div class="split">
+          <form class="grid" id="cf" style="gap:18px">
+            <div class="card fs">
+              <div class="hd" style="margin:0"><span class="chip" data-ic="image"></span><h2>Visual do cartão</h2></div>
+              <div class="grid g2"><div><label for="c_name">Nome da loja</label><input id="c_name" required></div><div><label for="c_kind">Tipo de negócio</label><input id="c_kind" placeholder="Barbearia"></div></div>
+              <div><label>Cor</label><div class="colors" id="cols"></div></div>
+              <div><label>Ícone</label><div class="icons" id="icg"></div><input type="file" id="fic" accept="image/png,image/jpeg,image/webp" hidden><p class="hint">Use um dos nossos ou suba o seu (logo da loja). Quadrado fica melhor.</p></div>
+              <div><label>Fundo da cartela de selos</label>
+                <div class="bgbox" id="bgb"><span data-ic="upload">Subir imagem de fundo</span></div><input type="file" id="fbg" accept="image/png,image/jpeg,image/webp" hidden>
+                <div class="row" style="margin-top:10px"><label for="c_bg_dim" style="margin:0">Escurecer o fundo</label><input type="range" id="c_bg_dim" min="0" max="80" style="flex:1 1 160px"><span class="sm mute" id="dimv"></span><button type="button" class="btn gh sm" id="bgx" data-ic="trash">Tirar fundo</button></div>
+                <p class="hint">Uma foto da loja, do produto ou uma textura. Escureça para os selos aparecerem bem.</p></div>
+            </div>
+            <div class="card fs">
+              <div class="hd" style="margin:0"><span class="chip" data-ic="star"></span><h2>Prêmio e regras</h2></div>
+              <div class="grid g2"><div><label for="c_reward">Prêmio</label><input id="c_reward"></div><div><label for="c_goal">Selos para ganhar</label><input id="c_goal" type="number" min="3" max="15"></div></div>
+              <div><label for="c_rules">Regras (verso do cartão)</label><textarea id="c_rules" placeholder="Cada visita vale 1 selo. Com {meta} selos você ganha {premio}."></textarea></div>
+            </div>
+            <div class="card fs">
+              <div class="hd" style="margin:0"><span class="chip" data-ic="bell"></span><h2>Avisos automáticos</h2></div>
+              <div class="grid g2">
+                <div class="fs"><label class="chk"><input type="checkbox" class="sw" id="c_away_on">Recado para cliente sumido</label><div><label for="c_away_days">Depois de quantos dias sem vir</label><input id="c_away_days" type="number" min="3" max="180"></div><div><label for="c_away_msg">Recado</label><textarea id="c_away_msg"></textarea></div></div>
+                <div class="fs"><label class="chk"><input type="checkbox" class="sw" id="c_bday_on">Presente de aniversário</label><div><label for="c_bday_msg">Mensagem no dia</label><textarea id="c_bday_msg"></textarea></div><label class="chk"><input type="checkbox" class="sw" id="c_ref_on">Indicação: amigo e cliente ganham 1 selo</label></div>
+              </div>
+            </div>
+            <div class="card fs">
+              <div class="hd" style="margin:0"><span class="chip" data-ic="pin"></span><h2>Aviso quando passar perto</h2><span class="pill" id="locst"></span></div>
+              <p class="mute sm">Dentro da loja, toque em <b>Usar onde estou</b>. Ou cole o link do Google Maps. O iPhone mostra o cartão na tela bloqueada quando o cliente passa perto (uns 100 m).</p>
+              <div class="row"><button class="btn dk" type="button" id="geo" data-ic="pin">Usar onde estou</button><input id="gmap" placeholder="ou cole o link do Google Maps" style="flex:1 1 240px"></div>
+              <div class="grid g3"><div><label for="c_lat">Latitude</label><input id="c_lat" inputmode="decimal"></div><div><label for="c_lng">Longitude</label><input id="c_lng" inputmode="decimal"></div><div><label for="c_near_text">Texto na tela bloqueada</label><input id="c_near_text"></div></div>
+            </div>
+            <div class="sbar"><span data-ic="spark"></span><span class="sm" style="flex:1">Ao salvar, todos os cartões na carteira dos clientes mudam juntos.</span><button class="btn" id="sv">Salvar</button></div>
+          </form>
+          <div class="sticky grid">
+            <div class="card dark glow fs">
+              <div class="hd" style="margin:0"><h3>Prévia do cartão</h3><span class="pill" style="background:rgba(255,255,255,.1);color:#fff" id="pvn"></span></div>
+              <div id="pv"></div>
+              <div class="row"><span class="sm mute">Ver com</span><input type="range" id="pvs" min="0" max="10" value="3" style="flex:1"><span class="sm mute">selos</span></div>
+            </div>
+            <div class="card fs">
+              <div class="hd" style="margin:0"><span class="chip dk" data-ic="lock"></span><h3>Acesso</h3></div>
+              <p class="sm mute">Login do balcão: <b id="slug"></b> + PIN</p>
+              <form class="row" id="pf"><input id="pp" type="password" inputmode="numeric" autocomplete="new-password" placeholder="Novo PIN (4 a 8 números)" style="flex:1 1 150px"><button class="btn dk sm">Trocar PIN</button></form>
+              <form class="grid" id="sf" style="gap:8px"><input id="sa" type="password" autocomplete="current-password" placeholder="Senha atual"><div class="row"><input id="sn" type="password" autocomplete="new-password" placeholder="Nova senha (8+)" style="flex:1 1 150px"><button class="btn dk sm">Trocar senha</button></div></form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PLAQUINHAS -->
+      <section id="tab-plaquinhas" class="hide">
+        <div class="row noprint"><p class="mute" style="flex:1">Quem lê a plaquinha cai na página do seu cartão. Imprima e deixe no balcão.</p><button class="btn dk" id="pr" data-ic="print">Imprimir</button></div>
+        <div class="plq" id="pq"></div>
+      </section>
+    </main>
+  </div>
 </div>
-
-<main>
-  <form class="login card" id="lg">
-    <h1>Painel da loja</h1>
-    <div><label for="le">E-mail</label><input id="le" type="email" autocomplete="username" required></div>
-    <div><label for="ls">Senha</label><input id="ls" type="password" autocomplete="current-password" required></div>
-    <button class="btn big" type="submit">Entrar</button>
-  </form>
-
-  <section id="tab-inicio" class="hide grid">
-    <div class="row"><h1 id="nm" style="flex:1"></h1><a class="btn dk" href="/balcao" id="tobal">Abrir balcão</a></div>
-    <div class="grid g4" id="kp"></div>
-    <div class="grid g2">
-      <div class="card"><h3>Selos por dia (14 dias)</h3><div style="margin-top:28px" class="bars" id="bars"></div><div class="blab" id="blab"></div></div>
-      <div class="card"><h3>Últimas mensagens</h3><div id="lm" class="grid" style="margin-top:12px;gap:10px"></div></div>
-    </div>
-  </section>
-
-  <section id="tab-clientes" class="hide grid">
-    <div class="row"><input id="fq" placeholder="Buscar nome ou WhatsApp" style="flex:1 1 220px"><select id="ff" style="flex:0 1 200px" aria-label="Filtro"><option value="">Todos</option><option value="sumidos">Sumidos</option><option value="cheios">Com prêmio liberado</option><option value="novos">Novos (30 dias)</option></select></div>
-    <p class="mute sm" id="fc"></p>
-    <div class="card scroll"><table class="stack"><thead><tr><th>Nome</th><th>WhatsApp</th><th>Selos</th><th>Visitas</th><th>Última visita</th><th>Sem vir</th></tr></thead><tbody id="tl"></tbody></table></div>
-  </section>
-
-  <section id="tab-mensagem" class="hide grid g2">
-    <form class="card grid" id="mf">
-      <h2>Mandar mensagem</h2>
-      <p class="mute sm">Aparece como notificação no celular de quem tem o cartão. Use poucas e boas: o Google limita a 3 por dia por cartão.</p>
-      <div><label for="mp">Para quem</label><select id="mp"><option value="todos">Todos os clientes</option><option value="sumidos">Quem está sumido</option><option value="aniversario">Aniversariantes do mês</option><option value="cheios">Quem tem prêmio para resgatar</option></select></div>
-      <div id="mdw" class="hide"><label for="md">Sumido há mais de (dias)</label><input id="md" type="number" min="1" max="365" value="21"></div>
-      <div><label for="mt">Mensagem</label><textarea id="mt" maxlength="200" required></textarea><p class="sm mute"><span id="mc">0</span>/200 · use {nome}, {selos}, {faltam}, {dias}</p></div>
-      <div class="tpl" id="tp"></div>
-      <button class="btn big" type="submit" id="ms">Enviar</button>
-    </form>
-    <div class="grid" style="align-content:start">
-      <div class="prev"><div class="nt"><img id="pi" alt=""><div><b id="pn"></b><br><span id="pt"></span></div></div></div>
-      <p class="mute sm">Prévia para um cliente chamado Rafael.</p>
-    </div>
-  </section>
-
-  <section id="tab-config" class="hide grid">
-    <form class="card grid" id="cf">
-      <h2>Cartão da loja</h2>
-      <div class="grid g3">
-        <div><label for="c_name">Nome</label><input id="c_name" required></div>
-        <div><label for="c_kind">Tipo de negócio</label><input id="c_kind"></div>
-        <div><label for="c_reward">Prêmio</label><input id="c_reward"></div>
-        <div><label for="c_goal">Selos para o prêmio</label><input id="c_goal" type="number" min="3" max="15"></div>
-        <div><label for="c_color">Cor</label><input id="c_color" type="color"></div>
-        <div><label for="c_icon">Ícone</label><select id="c_icon"></select></div>
-      </div>
-      <div><label for="c_rules">Regras (aparecem no verso do cartão)</label><textarea id="c_rules"></textarea></div>
-      <h2 style="margin-top:8px">Avisos automáticos</h2>
-      <div class="grid g2">
-        <div class="card grid"><label class="chk"><input type="checkbox" id="c_away_on">Recado para cliente sumido</label><div><label for="c_away_days">Depois de quantos dias</label><input id="c_away_days" type="number" min="3" max="180"></div><div><label for="c_away_msg">Recado</label><textarea id="c_away_msg"></textarea></div></div>
-        <div class="card grid"><label class="chk"><input type="checkbox" id="c_bday_on">Presente de aniversário</label><div><label for="c_bday_msg">Mensagem</label><textarea id="c_bday_msg"></textarea></div><label class="chk"><input type="checkbox" id="c_ref_on">Indicação de amigos (os dois ganham 1 selo)</label></div>
-      </div>
-      <h2 style="margin-top:8px">Aviso quando passar perto</h2>
-      <p class="mute sm">Jeito fácil: estando dentro da loja, toque em <b>Usar onde estou agora</b>. Ou cole o link do Google Maps da loja. O iPhone mostra o aviso na tela bloqueada quando o cliente passa perto (uns 100 m).</p>
-      <div class="row"><button class="btn dk" type="button" id="geo" style="width:auto;padding:0 20px">Usar onde estou agora</button><input id="gmap" placeholder="ou cole o link do Google Maps" style="flex:1 1 260px"></div>
-      <div class="grid g3">
-        <div><label for="c_lat">Latitude</label><input id="c_lat" inputmode="decimal" placeholder="-23.5505"></div>
-        <div><label for="c_lng">Longitude</label><input id="c_lng" inputmode="decimal" placeholder="-46.6333"></div>
-        <div><label for="c_near_text">Texto na tela bloqueada</label><input id="c_near_text"></div>
-      </div>
-      <div class="row"><button class="btn big" type="submit" style="width:auto;padding:0 28px">Salvar</button></div>
-    </form>
-    <div class="grid g2">
-      <form class="card grid" id="pf"><h2>PIN do balcão</h2><p class="mute sm">Código da loja para o balcão: <b id="slug"></b></p><div><label for="pp">Novo PIN (4 a 8 números)</label><input id="pp" type="password" inputmode="numeric" autocomplete="new-password"></div><button class="btn dk">Trocar PIN</button></form>
-      <form class="card grid" id="sf"><h2>Sua senha</h2><div><label for="sa">Senha atual</label><input id="sa" type="password" autocomplete="current-password"></div><div><label for="sn">Nova senha</label><input id="sn" type="password" autocomplete="new-password"></div><button class="btn dk">Trocar senha</button></form>
-    </div>
-  </section>
-
-  <section id="tab-plaquinhas" class="hide grid">
-    <div class="row noprint"><p class="mute" style="flex:1">Estas são as plaquinhas ligadas à sua loja. Quem lê vai para a página do seu cartão.</p><button class="btn dk" id="pr">Imprimir</button></div>
-    <div class="plq" id="pq"></div>
-  </section>
-</main>
 
 <script src="/qrcode.js"></script>
 <script src="/app/ui.js"></script>
 <script>
 {
-let token = keep.get("painel:token");
-let D = null, L = [];
+const token = ses.need("owner");
+let D = null, L = [], P = {}, sel = null, aud = "todos", filt = "";
+let own, bg; // undefined = unchanged, null = removed, string = new picture
+const COLORS = ["#FF6A00", "#E8441C", "#E0527F", "#7C3AED", "#2563EB", "#0EA5E9", "#16463C", "#16A34A", "#A16207", "#1F2328"];
 const TPL = {
-  todos: ["Horário vazio agora! {nome}, hoje tem desconto até as 17h.", "Novidade na loja! Vem conferir, {nome}."],
-  sumidos: ["{nome}, faz {dias} dias que não te vemos. Essa semana tem bônus para você!"],
+  todos: ["Horário vazio agora! {nome}, hoje tem desconto até as 17h.", "Novidade na loja! Vem conferir, {nome}.", "{nome}, faltam só {faltam} selos para o seu prêmio!"],
+  sumidos: ["{nome}, faz {dias} dias que não te vemos. Essa semana tem bônus para você!", "Sentimos sua falta, {nome}! Volta essa semana e ganha selo em dobro."],
   aniversario: ["Feliz mês do aniversário, {nome}! Tem presente esperando por você."],
   cheios: ["{nome}, seu prêmio está liberado! Vem resgatar."],
 };
+const TITLES = {
+  inicio: ["Início", "Como está a sua loja"], clientes: ["Clientes", "Quem tem o seu cartão"], mensagem: ["Mandar mensagem", "Notificação direto no celular do cliente"],
+  config: ["Configurar cartão", "Visual, prêmio e avisos automáticos"], plaquinhas: ["Plaquinhas", "QR para o cliente pegar o cartão"],
+};
+const show = shell({ titles: TITLES, onShow: (n) => { if (n === "clientes") loadCli(); if (n === "config") preview(); } });
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-go]"); if (b) show(b.dataset.go); });
+$("out").onclick = () => ses.out();
 
-const show = tabs($("tb"), (n) => { if (n === "clientes") loadCli(); });
-
-function logout() { keep.del("painel:token"); token = null; location.hash = ""; boot(); }
 async function call(path, opt = {}) {
   try { return await api(path, { ...opt, token }); }
-  catch (e) { if (e.status === 401) logout(); throw e; }
+  catch (e) { if (e.status === 401) ses.out(); throw e; }
 }
+const imgUrl = (k) => `/api/img?s=${D.loja.id}&k=${k}&v=${new Date(D.loja.updated_at).getTime()}`;
+const look = () => ({
+  nome: $("c_name").value, cor: $("cols").dataset.v, icone: $("icg").dataset.v, meta: Math.max(3, Math.min(15, +$("c_goal").value || 10)), premio: $("c_reward").value,
+  ownSrc: own === undefined ? (D.loja.icon_img ? imgUrl("own") : null) : own, bgSrc: bg === undefined ? (D.loja.bg_img ? imgUrl("bg") : null) : bg, escuro: +$("c_bg_dim").value,
+});
 
 async function load() {
   D = await call("/api/painel?a=resumo");
+  P = D.desenhos;
   const l = D.loja, n = D.numeros;
-  $("me").textContent = l.name;
-  $("nm").textContent = l.name;
+  document.documentElement.style.setProperty("--c", l.color);
+  $("mnm").textContent = l.name;
+  $("mav").innerHTML = l.icon_img ? `<img src="${imgUrl("own")}" alt="">` : `<svg viewBox="0 0 24 24"><path d="${P[l.icon]}" fill="#fff"/></svg>`;
   $("slug").textContent = l.slug;
+  $("nb").textContent = n.clientes || "";
   $("kp").innerHTML = [
-    ["o", n.clientes, "cartões na carteira"], ["", n.selos30, "selos em 30 dias"], ["", n.ativos30, "clientes que vieram em 30 dias"], ["", n.sumidos, `sumidos há +${l.away_days} dias`],
-    ["", n.novos30, "novos em 30 dias"], ["", n.premios30, "prêmios resgatados em 30 dias"], ["", n.cheios, "com prêmio para resgatar"],
-  ].map(([c, v, t]) => `<div class="kpi ${c}"><b>${v}</b><span>${t}</span></div>`).join("");
+    ["hero", "card", n.clientes, "cartões na carteira"], ["", "check", n.selos30, "selos em 30 dias"], ["", "users", n.ativos30, "clientes que vieram em 30 dias"],
+    ["dk", "clock", n.sumidos, `sumidos há +${l.away_days} dias`], ["", "star", n.cheios, "com prêmio liberado"], ["dk", "userplus", n.novos30, "novos em 30 dias"],
+  ].map(([c, i, v, t]) => `<div class="card kpi ${c}"><div class="ic">${ic(i)}</div><b>${v}</b><span>${t}</span></div>`).join("");
+
   const days = [];
-  for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0")); }
+  for (let i = 13; i >= 0; i--) { const d = new Date(); d.setDate(d.getDate() - i); days.push(d.toLocaleDateString("sv-SE")); }
   const by = Object.fromEntries(D.dias.map((x) => [x.dia, x.n]));
   const max = Math.max(1, ...days.map((d) => by[d] || 0));
-  $("bars").innerHTML = days.map((d) => `<div style="height:${((by[d] || 0) / max) * 100}%">${by[d] ? `<span>${by[d]}</span>` : ""}</div>`).join("");
+  $("tot14").textContent = days.reduce((a, d) => a + (by[d] || 0), 0) + " em 14 dias";
+  $("bars").innerHTML = days.map((d) => `<div class="${by[d] ? "" : "z"}" style="height:${Math.max(2, ((by[d] || 0) / max) * 100)}%" title="${d}">${by[d] ? `<span>${by[d]}</span>` : ""}</div>`).join("");
   $("blab").innerHTML = days.map((d) => `<span>${d.slice(8)}</span>`).join("");
-  $("lm").innerHTML = D.mensagens.length ? D.mensagens.map((m) => `<div><b>${esc(m.body)}</b><br><span class="sm mute">${fmtDate(m.created_at)} · ${m.sent} cartões</span></div>`).join("") : '<p class="mute">Nenhuma mensagem ainda.</p>';
-  $("c_icon").innerHTML = D.icones.map((i) => `<option value="${i}">${{ car: "Carro", cut: "Tesoura", ice: "Sorvete", cup: "Café", paw: "Pata", star: "Estrela", bag: "Sacola", heart: "Coração", food: "Talheres", gym: "Academia" }[i] || i}</option>`).join("");
-  for (const k of ["name", "kind", "reward", "goal", "color", "icon", "rules", "away_days", "away_msg", "bday_msg", "lat", "lng", "near_text"]) $("c_" + k).value = l[k] ?? "";
+  $("act").innerHTML = D.recentes.length ? D.recentes.map((v) => { const k = KIND[v.kind] || KIND.selo; return `<div class="li"><span class="chip ${k[2]}">${ic(k[1])}</span><div class="tx"><b>${esc(v.name)}</b><small>${k[0]}</small></div><span class="xs mute">${ago(v.created_at)}</span></div>`; }).join("")
+    : `<div class="empty"><div class="ic">${ic("scan")}</div><b>Nenhum selo ainda</b><span class="sm">Os selos dados no balcão aparecem aqui.</span></div>`;
+  $("top").innerHTML = D.top.length ? D.top.map((c, i) => `<div class="li"><span class="ava">${i + 1}</span><div class="tx"><b>${esc(c.name)}</b><small>${c.total_visits} visitas · ${c.stamps}/${l.goal} selos</small></div></div>`).join("") : `<div class="empty"><b>Sem clientes ainda</b></div>`;
+  $("lm").innerHTML = D.mensagens.length ? D.mensagens.slice(0, 4).map((m) => `<div class="li"><span class="chip">${ic("send")}</span><div class="tx"><b>${esc(m.body)}</b><small>${fmtDate(m.created_at)} · ${m.sent} cartões</small></div></div>`).join("") : `<div class="empty"><div class="ic">${ic("send")}</div><b>Nenhuma mensagem</b><span class="sm">Chame quem sumiu.</span></div>`;
+
+  // config form
+  for (const k of ["name", "kind", "reward", "goal", "rules", "away_days", "away_msg", "bday_msg", "lat", "lng", "near_text", "bg_dim"]) $("c_" + k).value = l[k] ?? "";
   for (const k of ["away_on", "bday_on", "ref_on"]) $("c_" + k).checked = !!l[k];
-  $("md").value = l.away_days;
-  $("pi").src = "/api/img?s=" + l.id + "&k=icon";
-  $("pn").textContent = l.name;
-  $("pq").innerHTML = D.plaquinhas.length ? D.plaquinhas.map((c) => `<div>${qrSvg(location.origin + "/p/" + c)}${esc(c)}</div>`).join("") : '<p class="mute">Nenhuma plaquinha ligada ainda. Fale com a EMERICH.</p>';
-  keep.set("balcao:token", token);
-  keep.set("balcao:loja", JSON.stringify({ nome: l.name, cor: l.color }));
-  tpl(); preview();
+  own = bg = undefined;
+  pickColor(l.color); pickIcon(l.icon_img ? "__own" : l.icon);
+  $("locst").textContent = l.lat != null ? "ligado" : "desligado"; $("locst").className = "pill " + (l.lat != null ? "ok" : "");
+  $("md").value = Math.min(l.away_days, 15);
+  $("pi").src = imgUrl("icon"); $("pn").textContent = l.name;
+  $("pq").innerHTML = D.plaquinhas.length ? D.plaquinhas.map((c) => `<div class="card">${qrSvg(location.origin + "/p/" + c)}${esc(c)}</div>`).join("") : '<div class="card empty"><div class="ic">' + ic("qr") + '</div><b>Nenhuma plaquinha ligada</b><span class="sm">Fale com a EMERICH.</span></div>';
+  quota(D.envios); tpl(); msgPrev(); preview();
 }
 
-async function loadCli() {
-  const r = await call("/api/painel?a=clientes");
-  L = r.lista;
-  renderCli();
+// ---------- clientes ----------
+async function loadCli() { const r = await call("/api/painel?a=clientes"); L = r.lista; renderCli(); }
+function status(c) {
+  const ds = daysSince(c.ultima || c.desde);
+  if (c.cheio) return '<span class="pill o"><span class="d"></span>Prêmio liberado</span>';
+  if (ds > D.loja.away_days) return `<span class="pill warn"><span class="d"></span>Sumido ${ds}d</span>`;
+  if (daysSince(c.desde) <= 7) return '<span class="pill ok"><span class="d"></span>Novo</span>';
+  return '<span class="pill"><span class="d"></span>Ativo</span>';
 }
 function renderCli() {
-  const q = $("fq").value.trim().toLowerCase(), f = $("ff").value, away = D.loja.away_days;
-  const qd = q.replace(/\D/g, "");
+  const q = $("fq").value.trim().toLowerCase(), qd = q.replace(/\D/g, ""), away = D.loja.away_days;
   const rows = L.filter((c) => {
     if (q && !c.nome.toLowerCase().includes(q) && !(qd && c.telefone.includes(qd))) return false;
-    const ds = daysSince(c.ultima || c.desde);
-    if (f === "sumidos") return ds > away;
-    if (f === "cheios") return c.cheio;
-    if (f === "novos") return daysSince(c.desde) <= 30;
+    if (filt === "sumidos") return daysSince(c.ultima || c.desde) > away;
+    if (filt === "cheios") return c.cheio;
+    if (filt === "novos") return daysSince(c.desde) <= 30;
     return true;
   });
   $("fc").textContent = rows.length + " de " + L.length + " clientes";
-  $("tl").innerHTML = rows.slice(0, 500).map((c) => {
-    const ds = daysSince(c.ultima);
-    return `<tr><td><b>${esc(c.nome)}</b></td><td>${esc(phone(c.telefone))}</td><td>${c.selos}/${c.meta} ${c.cheio ? '<span class="pill o">prêmio</span>' : ""}${c.presente ? ' <span class="pill ok">presente</span>' : ""}</td><td>${c.visitas}</td><td>${fmtDate(c.ultima)}</td><td>${ds === null ? "—" : ds + " dias"}</td></tr>`;
-  }).join("") || '<tr><td colspan="6" class="mute">Nenhum cliente aqui.</td></tr>';
+  $("tl").innerHTML = rows.slice(0, 500).map((c) => `<tr class="click" data-s="${esc(c.serial)}"><td><div class="who"><span class="ava">${esc(initials(c.nome))}</span><div><b>${esc(c.nome)}</b><br><span class="xs mute">${esc(phone(c.telefone))}</span></div></div></td>
+    <td><div class="row" style="gap:8px;flex-wrap:nowrap"><div class="prog"><i style="width:${Math.min(100, (c.selos / c.meta) * 100)}%"></i></div><span class="sm b">${c.selos}/${c.meta}</span></div></td>
+    <td>${c.visitas}</td><td>${c.ultima ? fmtDate(c.ultima) + ' <span class="xs mute">· ' + ago(c.ultima) + "</span>" : '<span class="mute">nunca veio</span>'}</td><td>${status(c)}</td></tr>`).join("")
+    || `<tr><td colspan="5"><div class="empty"><div class="ic">${ic("users")}</div><b>Ninguém aqui</b></div></td></tr>`;
 }
 $("fq").oninput = renderCli;
-$("ff").onchange = renderCli;
+$("ff").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; filt = b.dataset.f; for (const x of $("ff").children) x.setAttribute("aria-pressed", x === b); renderCli(); };
+$("tl").onclick = (e) => {
+  const tr = e.target.closest("tr[data-s]"); if (!tr) return;
+  const c = L.find((x) => x.serial === tr.dataset.s); sel = c;
+  const wa = "55" + c.telefone.replace(/^55/, "");
+  $("dw").innerHTML = `<div class="fs"><div class="who"><span class="ava" style="width:52px;height:52px;font-size:17px">${esc(initials(c.nome))}</span><div><h2>${esc(c.nome)}</h2><span class="sm mute">${esc(phone(c.telefone))}</span></div></div>
+    ${status(c)}
+    <div class="dots">${Array.from({ length: c.meta }, (_, i) => `<i class="${i < c.selos ? "on" : ""}"></i>`).join("")}</div>
+    <div class="stat"><div><b>${c.selos}/${c.meta}</b><small>selos agora</small></div><div><b>${c.visitas}</b><small>visitas</small></div><div><b>${c.ultima ? ago(c.ultima) : "—"}</b><small>última visita</small></div><div><b>${fmtDate(c.desde)}</b><small>cliente desde</small></div></div>
+    ${c.presente ? '<span class="pill ok">' + ic("gift") + " Presente de aniversário</span>" : ""}
+    <a class="btn ok wide" target="_blank" rel="noopener" href="https://wa.me/${wa}">${ic("chat")}Chamar no WhatsApp</a></div>`;
+  if (innerWidth < 960) $("dw").scrollIntoView({ behavior: "smooth" });
+};
 
-function tpl() {
-  $("mdw").classList.toggle("hide", $("mp").value !== "sumidos");
-  $("tp").innerHTML = (TPL[$("mp").value] || []).map((t, i) => `<button type="button" data-i="${i}">${esc(t.slice(0, 40))}…</button>`).join("");
+// ---------- mensagem ----------
+function quota(e) {
+  const left = Math.max(0, e.limite - e.hoje);
+  $("qt").innerHTML = `<span class="chip">${ic("bell")}</span><div style="flex:1"><b>${left ? left + " de " + e.limite + " envios disponíveis hoje" : "Limite de hoje atingido"}</b><br><span class="xs mute">${left ? "Libera de novo amanhã à meia-noite." : "Amanhã à meia-noite libera mais " + e.limite + "."}</span></div><div class="bars">${Array.from({ length: e.limite }, (_, i) => `<i class="${i < e.hoje ? "on" : ""}"></i>`).join("")}</div>`;
+  $("sendw").innerHTML = left ? `<button class="btn big" type="submit" id="ms">${ic("send")}Enviar agora</button>`
+    : `<div class="locked"><div class="ic">${ic("lock")}</div><b>Você já mandou ${e.limite} mensagens hoje</b><span class="sm" style="color:#aab0b8">Isso protege a conta e evita que os clientes bloqueiem os avisos. Volte amanhã.</span></div>`;
 }
-function preview() {
+function tpl() {
+  $("mdw").classList.toggle("hide", aud !== "sumidos");
+  $("tp").innerHTML = (TPL[aud] || []).map((t, i) => `<button type="button" data-i="${i}">${esc(t.length > 46 ? t.slice(0, 46) + "…" : t)}</button>`).join("");
+}
+function msgPrev() {
   const t = $("mt").value || "Sua mensagem aparece aqui.";
   $("mc").textContent = $("mt").value.length;
   const g = D ? D.loja.goal : 10;
-  $("pt").textContent = t.replaceAll("{nome}", "Rafael").replaceAll("{selos}", "6").replaceAll("{faltam}", String(g - 6)).replaceAll("{dias}", $("md").value || "21");
+  $("pt").textContent = t.replaceAll("{nome}", "Rafael").replaceAll("{selos}", "6").replaceAll("{faltam}", String(Math.max(0, g - 6))).replaceAll("{dias}", $("md").value || "15");
+  const now = new Date();
+  $("lt").textContent = now.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  $("ld").textContent = now.toLocaleDateString("pt-BR", { weekday: "long", day: "numeric", month: "long" });
 }
-$("mp").onchange = tpl;
-$("tp").onclick = (e) => { const b = e.target.closest("button"); if (b) { $("mt").value = TPL[$("mp").value][b.dataset.i]; preview(); } };
-$("mt").oninput = preview;
-$("md").oninput = preview;
+$("mp").onclick = (e) => { const b = e.target.closest("button"); if (!b) return; aud = b.dataset.v; for (const x of $("mp").children) x.setAttribute("aria-pressed", x === b); tpl(); };
+$("tp").onclick = (e) => { const b = e.target.closest("button"); if (b) { $("mt").value = TPL[aud][b.dataset.i]; msgPrev(); } };
+$("mt").oninput = msgPrev; $("md").oninput = msgPrev;
 $("mf").addEventListener("submit", async (e) => {
   e.preventDefault();
-  $("ms").disabled = true; $("ms").textContent = "Enviando…";
+  const b = $("ms"); if (!b) return;
+  b.disabled = true; b.textContent = "Enviando…";
   try {
-    const r = await call("/api/painel?a=mensagem", { method: "POST", data: { texto: $("mt").value, publico: $("mp").value, dias: $("md").value } });
+    const r = await call("/api/painel?a=mensagem", { method: "POST", data: { texto: $("mt").value, publico: aud, dias: $("md").value } });
     toast("Mensagem enviada para " + r.enviados + " cartões.");
-    $("mt").value = ""; preview(); load();
-  } catch (err) { toast(err.message, true); }
-  finally { $("ms").disabled = false; $("ms").textContent = "Enviar"; }
+    $("mt").value = ""; msgPrev(); D.envios = r.envios; quota(r.envios); load();
+  } catch (err) { toast(err.message, true); if (err.status === 429) load(); else { b.disabled = false; b.innerHTML = ic("send") + "Enviar agora"; } }
 });
 
+// ---------- config ----------
+function pickColor(v) {
+  $("cols").dataset.v = v;
+  $("cols").innerHTML = COLORS.map((c) => `<button type="button" data-c="${c}" style="background:${c};${c.toLowerCase() === v.toLowerCase() ? "box-shadow:0 0 0 2px " + c : ""}" aria-label="Cor ${c}"></button>`).join("") + `<input type="color" id="cpick" value="${v}" aria-label="Outra cor">`;
+  $("cpick").oninput = (e) => { $("cols").dataset.v = e.target.value; preview(); };
+  preview();
+}
+$("cols").onclick = (e) => { const b = e.target.closest("button[data-c]"); if (b) pickColor(b.dataset.c); };
+function pickIcon(v) {
+  const L0 = look();
+  $("icg").dataset.v = v === "__own" ? D.loja.icon : v;
+  if (v !== "__own" && own === undefined && D.loja.icon_img) own = null; // chose a built-in: drop upload
+  if (v !== "__own" && typeof own === "string") own = null;
+  const ownSrc = v === "__own" ? (typeof own === "string" ? own : D.loja.icon_img ? imgUrl("own") : null) : null;
+  $("icg").innerHTML = D.icones.map((i) => `<button type="button" data-i="${i}" aria-pressed="${!ownSrc && i === $("icg").dataset.v}" aria-label="${i}"><svg viewBox="0 0 24 24"><path d="${P[i]}" fill="${L0.cor}"/></svg></button>`).join("")
+    + (ownSrc ? `<button type="button" data-i="__own" aria-pressed="true"><img src="${ownSrc}" alt="Seu ícone"></button>` : "")
+    + `<button type="button" class="up" id="icu">${ic("upload")}Subir o meu</button>`;
+  preview();
+}
+$("icg").onclick = (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.id === "icu") return $("fic").click();
+  if (b.dataset.i === "__own") return;
+  pickIcon(b.dataset.i);
+};
+$("fic").onchange = async (e) => { try { own = await shrink(e.target.files[0], 256, 256, "image/png"); pickIcon("__own"); toast("Ícone pronto. Clique em Salvar."); } catch (err) { toast(err.message, true); } e.target.value = ""; };
+$("bgb").onclick = () => $("fbg").click();
+$("fbg").onchange = async (e) => { try { bg = await shrink(e.target.files[0], 1125, 369, "image/jpeg", 0.82); preview(); toast("Fundo pronto. Clique em Salvar."); } catch (err) { toast(err.message, true); } e.target.value = ""; };
+$("bgx").onclick = () => { bg = null; preview(); };
+$("c_bg_dim").oninput = preview;
+$("pvs").oninput = preview;
+for (const id of ["c_name", "c_reward", "c_goal"]) $(id).addEventListener("input", preview);
+function preview() {
+  if (!D) return;
+  const L0 = look();
+  $("pvs").max = L0.meta; if (+$("pvs").value > L0.meta) $("pvs").value = L0.meta;
+  walletCard($("pv"), L0, P, +$("pvs").value);
+  $("pvn").textContent = $("pvs").value + " de " + L0.meta;
+  $("bgb").classList.toggle("has", !!L0.bgSrc);
+  $("bgb").style.backgroundImage = L0.bgSrc ? `linear-gradient(rgba(0,0,0,${L0.escuro / 100}),rgba(0,0,0,${L0.escuro / 100})),url('${L0.bgSrc}')` : "";
+  $("bgx").classList.toggle("hide", !L0.bgSrc);
+  $("dimv").textContent = L0.escuro + "%";
+  for (const b of $("icg").querySelectorAll("button[data-i] path")) b.setAttribute("fill", L0.cor);
+}
 $("cf").addEventListener("submit", async (e) => {
   e.preventDefault();
-  const o = {};
-  for (const k of ["name", "kind", "reward", "goal", "color", "icon", "rules", "away_days", "away_msg", "bday_msg", "lat", "lng", "near_text"]) o[k] = $("c_" + k).value;
+  const o = { color: $("cols").dataset.v, icon: $("icg").dataset.v };
+  for (const k of ["name", "kind", "reward", "goal", "rules", "away_days", "away_msg", "bday_msg", "lat", "lng", "near_text", "bg_dim"]) o[k] = $("c_" + k).value;
   for (const k of ["away_on", "bday_on", "ref_on"]) o[k] = $("c_" + k).checked;
-  try { const r = await call("/api/painel?a=config", { method: "POST", data: o }); toast("Salvo." + (r.atualizados ? " " + r.atualizados + " cartões atualizados." : "")); load(); }
+  if (own !== undefined) o.icon_img = own;
+  if (bg !== undefined) o.bg_img = bg;
+  $("sv").disabled = true; $("sv").textContent = "Salvando…";
+  try { const r = await call("/api/painel?a=config", { method: "POST", data: o }); toast("Salvo!" + (r.atualizados ? " " + r.atualizados + " cartões atualizados." : "")); await load(); }
   catch (err) { toast(err.message, true); }
+  finally { $("sv").disabled = false; $("sv").textContent = "Salvar"; }
 });
+$("geo").onclick = () => {
+  if (!navigator.geolocation) return toast("Este aparelho não dá a localização.", true);
+  toast("Pegando localização…");
+  navigator.geolocation.getCurrentPosition((p) => {
+    $("c_lat").value = p.coords.latitude.toFixed(6); $("c_lng").value = p.coords.longitude.toFixed(6);
+    toast("Localização pega. Clique em Salvar.");
+  }, () => toast("Não deu. Libere a localização no navegador.", true), { enableHighAccuracy: true, timeout: 15000 });
+};
+$("gmap").oninput = () => {
+  const t = decodeURIComponent($("gmap").value);
+  const m = t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || t.match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/);
+  if (m) { $("c_lat").value = m[1]; $("c_lng").value = m[2]; toast("Localização lida. Clique em Salvar."); }
+  else if (t.includes("goo.gl")) toast("Link curto não dá. Abra o link e copie o endereço grande da barra.", true);
+};
 $("pf").addEventListener("submit", async (e) => {
   e.preventDefault();
   try { await call("/api/painel?a=pin", { method: "POST", data: { pin: $("pp").value } }); $("pp").value = ""; toast("PIN trocado."); } catch (err) { toast(err.message, true); }
@@ -222,40 +417,8 @@ $("sf").addEventListener("submit", async (e) => {
 });
 $("pr").onclick = () => print();
 
-$("lg").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  try {
-    const r = await api("/api/painel?a=login", { method: "POST", data: { email: $("le").value, senha: $("ls").value } });
-    token = r.token; keep.set("painel:token", token); $("ls").value = ""; boot();
-  } catch (err) { toast(err.message, true); }
-});
-$("out").onclick = logout;
-
-async function boot() {
-  const on = !!token;
-  $("lg").classList.toggle("hide", on);
-  $("tb").classList.toggle("hide", !on);
-  $("out").classList.toggle("hide", !on);
-  if (!on) { for (const s of document.querySelectorAll("[id^=tab-]")) s.classList.add("hide"); $("me").textContent = ""; return; }
-  try { await load(); show("inicio"); } catch (err) { toast(err.message, true); }
+if (token) load().then(() => show(TITLES[location.hash.slice(1)] ? location.hash.slice(1) : "inicio")).catch((err) => toast(err.message, true));
 }
-boot();
-}
-
-$("geo").onclick = () => {
-  if (!navigator.geolocation) return toast("Este aparelho não dá a localização.");
-  toast("Pegando localização...");
-  navigator.geolocation.getCurrentPosition((p) => {
-    $("c_lat").value = p.coords.latitude.toFixed(6); $("c_lng").value = p.coords.longitude.toFixed(6);
-    toast("Localização pega. Clique em Salvar.");
-  }, () => toast("Não deu. Libere a localização no navegador."), { enableHighAccuracy: true, timeout: 15000 });
-};
-$("gmap").oninput = () => {
-  const t = decodeURIComponent($("gmap").value);
-  const m = t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || t.match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/);
-  if (m) { $("c_lat").value = m[1]; $("c_lng").value = m[2]; toast("Localização lida. Clique em Salvar."); }
-  else if (t.includes("goo.gl")) toast("Link curto não dá. Abra o link e copie o endereço grande da barra.");
-};
 </script>
 </body>
 </html>

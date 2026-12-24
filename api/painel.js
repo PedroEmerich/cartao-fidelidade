@@ -1,11 +1,12 @@
 // Store owner panel: summary, customers, messages, settings.
 const db = require("../lib/db");
 const cards = require("../lib/cards");
-const { ICON_NAMES } = require("../lib/images");
+const { ICONS, ICON_NAMES, DATA } = require("../lib/images");
 const { handle, send, body, query, baseUrl, fail } = require("../lib/http");
 const { sign, need, check, hash } = require("../lib/auth");
 
-const SETTINGS = ["name", "kind", "color", "icon", "goal", "reward", "rules", "near_text", "lat", "lng", "away_on", "away_days", "away_msg", "bday_on", "bday_msg", "ref_on"];
+const SETTINGS = ["name", "kind", "color", "icon", "goal", "reward", "rules", "near_text", "lat", "lng", "away_on", "away_days", "away_msg", "bday_on", "bday_msg", "ref_on", "icon_img", "bg_img", "bg_dim"];
+const LIMIT = 2; // manual messages per store per day (Google allows 3 per card)
 
 function clean(b) {
   const o = {};
@@ -17,9 +18,17 @@ function clean(b) {
   for (const k of ["lat", "lng"]) if (k in o) o[k] = o[k] === "" || o[k] === null ? null : Number(o[k]);
   for (const k of ["away_on", "bday_on", "ref_on"]) if (k in o) o[k] = !!o[k];
   for (const k of ["name", "kind", "reward", "rules", "near_text", "away_msg", "bday_msg"]) if (k in o) o[k] = String(o[k]).slice(0, 400);
+  for (const k of ["icon_img", "bg_img"]) if (k in o) {
+    if (!o[k]) o[k] = null;
+    else if (!DATA.test(o[k]) || o[k].length > 900000) fail(400, "Imagem inválida ou grande demais.");
+  }
+  if ("bg_dim" in o) o.bg_dim = Math.max(0, Math.min(80, Math.round(Number(o.bg_dim) || 0)));
   if ("name" in o && o.name.trim().length < 2) fail(400, "Nome da loja muito curto.");
   return o;
 }
+
+const today = (sql, id) => sql`select count(*)::int as n from messages where store_id = ${id}
+  and created_at >= (date_trunc('day', now() at time zone 'America/Sao_Paulo') at time zone 'America/Sao_Paulo')`;
 
 module.exports = handle(async (req, res) => {
   const sql = db();
@@ -54,8 +63,13 @@ module.exports = handle(async (req, res) => {
       from visits where store_id = ${s.id} and kind = 'selo' and created_at > now() - interval '14 days' group by 1 order by 1`;
     const msgs = await sql`select audience, body, sent, created_at from messages where store_id = ${s.id} order by id desc limit 10`;
     const plates = await sql`select code from plates where store_id = ${s.id} order by activated_at`;
+    const recentes = await sql`select v.kind, v.created_at, c.name from visits v join customers c on c.id = v.customer_id
+      where v.store_id = ${s.id} order by v.id desc limit 8`;
+    const top = await sql`select name, total_visits, stamps, last_visit from customers where store_id = ${s.id} order by total_visits desc, last_visit desc nulls last limit 5`;
+    const [h] = await today(sql, s.id);
     const { owner_pass, staff_pin, ...loja } = s;
-    return send(res, 200, { loja, numeros: { ...k, ...v }, dias, mensagens: msgs, plaquinhas: plates.map((x) => x.code), icones: ICON_NAMES });
+    return send(res, 200, { loja, numeros: { ...k, ...v }, dias, mensagens: msgs, recentes, top, envios: { hoje: h.n, limite: LIMIT },
+      plaquinhas: plates.map((x) => x.code), icones: ICON_NAMES, desenhos: ICONS });
   }
 
   if (a === "clientes") {
@@ -67,16 +81,18 @@ module.exports = handle(async (req, res) => {
     const b = await body(req);
     const text = String(b.texto || "").trim().slice(0, 200);
     if (text.length < 3) fail(400, "Escreva a mensagem.");
+    const [h] = await today(sql, s.id);
+    if (h.n >= LIMIT) fail(429, `Limite de ${LIMIT} mensagens por dia atingido. Amanhã libera de novo.`);
     const aud = ["todos", "sumidos", "aniversario", "cheios"].includes(b.publico) ? b.publico : "todos";
     const n = await cards.broadcast(s, aud, text, b.dias, base);
-    return send(res, 200, { enviados: n });
+    return send(res, 200, { enviados: n, envios: { hoje: h.n + 1, limite: LIMIT } });
   }
 
   if (a === "config" && req.method === "POST") {
     const o = clean(await body(req));
-    if (Object.keys(o).length) await sql`update stores set ${sql(o)} where id = ${s.id}`;
+    if (Object.keys(o).length) await sql`update stores set ${sql({ ...o, updated_at: new Date() })} where id = ${s.id}`;
     // card look may have changed: refresh all cards
-    const looks = ["name", "color", "icon", "goal", "reward", "rules", "near_text", "lat", "lng", "ref_on"];
+    const looks = ["name", "color", "icon", "goal", "reward", "rules", "near_text", "lat", "lng", "ref_on", "icon_img", "bg_img", "bg_dim"];
     let n = 0;
     if (looks.some((k) => k in o)) {
       const list = await sql`update customers set updated_at = now() where store_id = ${s.id} returning *`;

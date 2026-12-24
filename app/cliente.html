@@ -108,8 +108,8 @@ async function start() {
   const l = info.loja;
   document.title = l.nome + " · cartão fidelidade";
   document.documentElement.style.setProperty("--c", l.cor);
-  $("ic").src = "/api/img?s=" + l.id + "&k=icon";
-  $("sl").src = "/api/img?s=" + l.id + "&k=strip&n=0";
+  $("ic").src = "/api/img?s=" + l.id + "&k=icon&v=" + l.v;
+  $("sl").src = "/api/img?s=" + l.id + "&k=strip&n=0&v=" + l.v;
   $("nm").textContent = l.nome;
   $("sub").textContent = "Junte " + l.meta + " selos e ganhe " + l.premio + ".";
   if (l.regras) $("rg").textContent = l.regras.replaceAll("{meta}", l.meta).replaceAll("{premio}", l.premio);

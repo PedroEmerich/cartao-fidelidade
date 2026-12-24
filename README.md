@@ -8,8 +8,10 @@ O sistema tem 4 partes:
 |---|---|---|
 | Consumidor | `/p/CODIGO` | lê a plaquinha, faz o cadastro e adiciona o cartão |
 | Balcão | `/balcao` | lê o QR do cartão pela câmera, dá selo e resgata prêmio |
-| Lojista | `/painel` | vê clientes e números, manda mensagens, configura o cartão e os avisos |
+| Lojista | `/painel` | vê clientes e números, manda mensagens (2 por dia), configura o cartão, sobe ícone e fundo próprios |
 | EMERICH | `/admin` | cadastra lojas, gera lotes de plaquinhas e liga plaquinha a loja |
+
+Todos entram pela mesma tela, `/entrar`, e o sistema leva cada um para a sua parte.
 
 Os cartões se atualizam sozinhos no celular: um selo novo, uma mensagem, o recado para quem sumiu, o presente de aniversário e o bônus de indicação.
 

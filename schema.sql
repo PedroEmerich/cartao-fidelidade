@@ -27,6 +27,10 @@ create table if not exists stores (
   owner_pass text,                          -- hash
   staff_pin text,                           -- hash
   active boolean not null default true,
+  icon_img text,                            -- ícone próprio (data URL PNG)
+  bg_img text,                              -- fundo da cartela (data URL JPEG)
+  bg_dim int not null default 35,           -- escurecer o fundo (0 a 80)
+  updated_at timestamptz not null default now(),
   created_at timestamptz not null default now()
 );
 

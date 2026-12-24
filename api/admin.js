@@ -1,6 +1,6 @@
 // Your panel (EMERICH): stores, plates, activation.
 const db = require("../lib/db");
-const { ICON_NAMES } = require("../lib/images");
+const { ICONS, ICON_NAMES } = require("../lib/images");
 const { handle, send, body, query, fail } = require("../lib/http");
 const { sign, need, hash, same, code } = require("../lib/auth");
 
@@ -23,12 +23,12 @@ module.exports = handle(async (req, res) => {
   need(req, "admin");
 
   if (a === "lojas" && req.method === "GET") {
-    const rows = await sql`select s.id, s.slug, s.name, s.kind, s.color, s.icon, s.goal, s.reward, s.owner_email, s.active, s.created_at,
+    const rows = await sql`select s.id, s.slug, s.name, s.kind, s.color, s.icon, s.goal, s.reward, s.owner_email, s.active, s.created_at, s.updated_at, (s.icon_img is not null) as tem_icone,
       (select count(*)::int from customers c where c.store_id = s.id) as clientes,
       (select count(*)::int from visits v where v.store_id = s.id and v.kind = 'selo' and v.created_at > now() - interval '30 days') as selos30,
       (select coalesce(json_agg(p.code order by p.code), '[]') from plates p where p.store_id = s.id) as plaquinhas
       from stores s order by s.created_at desc`;
-    return send(res, 200, { lista: rows, icones: ICON_NAMES });
+    return send(res, 200, { lista: rows, icones: ICON_NAMES, desenhos: ICONS });
   }
 
   if (a === "loja" && req.method === "POST") {
@@ -60,6 +60,14 @@ module.exports = handle(async (req, res) => {
       staff_pin: hash(b.pin),
     })} returning id, slug, name`;
     return send(res, 200, { loja: s });
+  }
+
+  if (a === "entrar" && req.method === "POST") {
+    // opens the store owner's panel from the admin
+    const b = await body(req);
+    const [s] = await sql`select id, name from stores where id = ${b.id}`;
+    if (!s) fail(404, "Loja não encontrada.");
+    return send(res, 200, { token: sign({ r: "owner", s: s.id, adm: 1 }, 12) });
   }
 
   if (a === "ativa" && req.method === "POST") {

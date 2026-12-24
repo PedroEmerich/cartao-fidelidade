@@ -3,118 +3,160 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Balcão · cartão fidelidade</title>
-<meta name="theme-color" content="#1f2328">
+<title>Balcão · EMERICH Fidelidade</title>
+<meta name="theme-color" content="#1b1e23">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/app/ui.css">
 <style>
-main{max-width:560px}
-.cam{position:relative;border-radius:18px;overflow:hidden;background:#000;aspect-ratio:1}
+.cam{position:relative;border-radius:18px;overflow:hidden;background:#0b0d10;aspect-ratio:4/3}
 .cam video{width:100%;height:100%;object-fit:cover;display:block}
-.cam:after{content:"";position:absolute;inset:18%;border:4px solid rgba(255,255,255,.85);border-radius:18px}
-.who h2{font-size:28px}
-.ok{background:#dff3e6;color:#11602f;border-radius:14px;padding:14px;font-weight:700;font-size:18px;text-align:center}
-.qr{width:220px;margin:10px auto}.qr svg{display:block;width:100%;height:auto}
+.cam .fr{position:absolute;inset:14% 24%;border-radius:22px;box-shadow:0 0 0 9999px rgba(0,0,0,.38);border:3px solid rgba(255,255,255,.9)}
+.cam .ln{position:absolute;left:26%;right:26%;height:2px;background:linear-gradient(90deg,transparent,var(--or),transparent);top:20%;animation:scan 2s ease-in-out infinite;box-shadow:0 0 12px var(--or)}
+@keyframes scan{50%{top:80%}}
+.idle{display:grid;place-items:center;align-content:center;gap:10px;aspect-ratio:4/3;border-radius:18px;background:linear-gradient(150deg,#22262c,#121417);color:#fff;text-align:center;cursor:pointer;position:relative;overflow:hidden;border:0;width:100%;font:inherit}
+.idle::after{content:"";position:absolute;width:320px;height:320px;background:radial-gradient(closest-side,rgba(255,106,0,.38),transparent);top:-130px;right:-90px;pointer-events:none}
+.idle .ic{width:78px;height:78px;border-radius:24px;display:grid;place-items:center;background:linear-gradient(140deg,var(--or),#ffa262);box-shadow:0 18px 40px -12px rgba(255,106,0,.85);transition:transform .2s}
+.idle:hover .ic{transform:scale(1.06)}
+.idle .ic svg{width:38px;height:38px;stroke:#fff}
+.idle b{font-size:21px}.idle span{color:#aab0b8;font-size:14px}
 .res{display:grid;gap:8px}
-.res button{text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;cursor:pointer}
+.res button{display:flex;align-items:center;gap:10px;text-align:left;background:rgba(255,255,255,.85);border:1px solid var(--line);border-radius:14px;padding:10px 12px;cursor:pointer}
+.res button:hover{border-color:var(--or)}
+.okmsg{display:flex;align-items:center;gap:10px;background:var(--okbg);color:#166534;border-radius:14px;padding:13px 14px;font-weight:700;animation:up .3s ease}
+.okmsg.warn{background:var(--warnbg);color:var(--warn)}
+.cinfo{display:flex;align-items:center;gap:12px}
+.qr{width:220px;margin:8px auto}.qr svg{display:block;width:100%;height:auto}
+.bigstamp{min-height:74px;font-size:23px}
 </style>
 </head>
 <body>
-<div class="top"><div class="in"><b>Balcão <span id="lj"></span></b><span class="who" id="me"></span><button id="out" class="hide">Sair</button></div></div>
-
-<main>
-  <form class="login card" id="lg">
-    <h1>Entrar no balcão</h1>
-    <p class="mute">Use o código da loja e o PIN que o dono passou.</p>
-    <div><label for="lgl">Código da loja</label><input id="lgl" autocapitalize="none" autocomplete="username" required></div>
-    <div><label for="lgp">PIN</label><input id="lgp" type="password" inputmode="numeric" autocomplete="current-password" required></div>
-    <button class="btn big" type="submit">Entrar</button>
-  </form>
-
-  <section id="scan" class="hide grid">
-    <div class="cam hide" id="cam"><video id="vd" playsinline muted></video></div>
-    <button class="btn big" id="sc">Ler cartão do cliente</button>
-    <button class="btn ln hide" id="stop">Fechar câmera</button>
-    <div class="card grid">
-      <h3>Sem o celular? Busque pelo WhatsApp</h3>
-      <div class="row"><input id="tel" type="tel" inputmode="numeric" placeholder="Últimos números" style="flex:1 1 160px"><button class="btn dk" id="bs">Buscar</button></div>
-      <div class="res" id="rs"></div>
-      <details><summary class="sm mute">Digitar código do cartão</summary><div class="row" style="margin-top:8px"><input id="cod" placeholder="ABCD-1234…" style="flex:1 1 160px" autocapitalize="characters"><button class="btn dk" id="bc">Abrir</button></div></details>
+<div class="app">
+  <aside class="side">
+    <div class="brand"><i data-ic="card"></i>EMERICH <span>Balcão</span></div>
+    <nav class="nav">
+      <button data-tab="atender" data-ic="scan">Atender cliente</button>
+      <button data-tab="hoje" data-ic="clock">Atendimentos de hoje <span class="badge" id="hb"></span></button>
+      <a href="/painel" id="tp" class="hide" data-ic="home">Voltar ao painel</a>
+    </nav>
+    <div class="foot">
+      <div class="me"><div class="av" id="mav"></div><div style="min-width:0"><b id="mnm">…</b><small id="mrole">Balcão</small></div></div>
+      <button class="out" id="out" data-ic="out">Sair</button>
     </div>
-  </section>
+  </aside>
+  <div class="scrim"></div>
+  <div class="wrap">
+    <header class="bar">
+      <button class="menu" aria-label="Menu" data-ic="menu"></button>
+      <div class="ttl"><h1 id="bt">Atender cliente</h1><small id="bs"></small></div>
+      <span class="pill ok" id="cnt"></span>
+    </header>
+    <main>
+      <section id="tab-atender" class="hide">
+        <div class="split wide">
+          <div class="grid" style="gap:16px">
+            <div class="card fs">
+              <button id="idle" class="idle"><span class="ic" id="idic"></span><b>Ler cartão do cliente</b><span>Toque e aponte para o QR do cartão na carteira</span></button>
+              <div class="cam hide" id="cam"><video id="vd" playsinline muted></video><div class="fr"></div><div class="ln"></div></div>
+              <button class="btn ln hide" id="stop" data-ic="x">Fechar câmera</button>
+            </div>
+            <div class="card fs">
+              <div class="hd" style="margin:0"><span class="chip dk" data-ic="search"></span><h3>Cliente sem o celular? Busque pelo WhatsApp</h3></div>
+              <div class="row"><input id="tel" type="tel" inputmode="numeric" placeholder="Últimos 4 números ou mais" style="flex:1 1 160px"><button class="btn dk" id="bsr">Buscar</button></div>
+              <div class="res" id="rs"></div>
+              <details><summary class="sm mute" style="cursor:pointer">Digitar o código do cartão</summary><div class="row" style="margin-top:8px"><input id="cod" placeholder="ABCD-1234…" style="flex:1 1 160px" autocapitalize="characters"><button class="btn dk" id="bc">Abrir</button></div></details>
+            </div>
+          </div>
+          <div class="sticky">
+            <div class="card" id="none"><div class="empty"><div class="ic" data-ic="card"></div><b>Nenhum cliente aberto</b><span class="sm">Leia o cartão ou busque pelo WhatsApp.</span></div></div>
+            <div class="card fs hide" id="cli">
+              <div class="cinfo"><span class="ava" id="cav" style="width:48px;height:48px;font-size:16px"></span><div style="flex:1;min-width:0"><h2 id="cn"></h2><span class="sm mute" id="cinfo"></span></div><button class="btn gh sm" id="back" data-ic="x">Fechar</button></div>
+              <div id="cw"></div>
+              <div id="msg" class="hide" role="status"></div>
+              <button class="btn big bigstamp" id="st" data-ic="plus">+1 selo</button>
+              <button class="btn big ok hide" id="rp" data-ic="star">Resgatar prêmio</button>
+              <button class="btn big dk hide" id="rg" data-ic="gift">Resgatar presente de aniversário</button>
+              <button class="btn ln" id="rv" data-ic="qr">Reenviar cartão para o cliente</button>
+              <div class="hide" id="rvb" style="text-align:center"><p class="sm mute">O cliente lê este QR com a câmera do celular:</p><div class="qr" id="rvq"></div></div>
+            </div>
+          </div>
+        </div>
+      </section>
 
-  <section id="cli" class="hide grid">
-    <div class="card grid who">
-      <p class="mute sm">Cliente</p>
-      <h2 id="cn"></h2>
-      <p class="mute" id="cinfo"></p>
-      <div class="dots" id="cd"></div>
-      <p id="cs" style="font-size:20px;font-weight:800"></p>
-    </div>
-    <p class="ok hide" id="msg" role="status"></p>
-    <button class="btn big" id="st">+1 selo</button>
-    <button class="btn big dk hide" id="rp">Resgatar prêmio</button>
-    <button class="btn big dk hide" id="rg">Resgatar presente de aniversário</button>
-    <div class="row"><button class="btn ln" id="back" style="flex:1">Próximo cliente</button><button class="btn ln" id="rv" style="flex:1">Reenviar cartão</button></div>
-    <div class="card hide" id="rvb" style="text-align:center"><p>Peça para o cliente ler este QR com a câmera do celular:</p><div class="qr" id="rvq"></div></div>
-  </section>
-</main>
+      <section id="tab-hoje" class="hide">
+        <div class="kpis" id="hk"></div>
+        <div class="card pad0"><div class="scroll"><table><thead><tr><th>Hora</th><th>Cliente</th><th>O que foi</th><th>Selos agora</th></tr></thead><tbody id="hl"></tbody></table></div></div>
+      </section>
+    </main>
+  </div>
+</div>
 
 <script src="/qrcode.js"></script>
 <script src="/app/jsQR.js"></script>
 <script src="/app/ui.js"></script>
 <script>
 {
-let token = keep.get("balcao:token");
-let loja = JSON.parse(keep.get("balcao:loja") || "null");
-let cur = null, stream = null, loop = null;
-
-function view(name) {
-  $("lg").classList.toggle("hide", name !== "login");
-  $("scan").classList.toggle("hide", name !== "scan");
-  $("cli").classList.toggle("hide", name !== "cli");
-  $("out").classList.toggle("hide", name === "login");
-  $("lj").textContent = loja ? "· " + loja.nome : "";
-  if (loja && loja.cor) document.documentElement.style.setProperty("--c", loja.cor);
-}
-
-function logout() { keep.del("balcao:token"); keep.del("balcao:loja"); token = null; loja = null; stopCam(); view("login"); }
+const token = ses.need("staff");
+let loja = null, P = {}, cur = null, stream = null, loop = null, H = [];
+const show = shell({ titles: { atender: ["Atender cliente", ""], hoje: ["Atendimentos de hoje", "Tudo o que o balcão fez hoje"] }, onShow: (n) => n === "hoje" && loadHoje() });
+$("idic").innerHTML = ic("scan");
+$("out").onclick = () => ses.out();
 
 async function call(path, opt = {}) {
   try { return await api(path, { ...opt, token }); }
-  catch (e) { if (e.status === 401) logout(); throw e; }
+  catch (e) { if (e.status === 401) ses.out(); throw e; }
 }
+const L = () => ({ ...loja, ownSrc: loja.proprio ? `/api/img?s=${loja.id}&k=own&v=${loja.v}` : null, bgSrc: loja.fundo ? `/api/img?s=${loja.id}&k=bg&v=${loja.v}` : null });
 
-function show(r, note) {
+async function loadHoje() {
+  const r = await call("/api/balcao?a=hoje");
+  loja = r.loja; H = r.lista; P = r.desenhos;
+  document.documentElement.style.setProperty("--c", loja.cor);
+  $("mnm").textContent = loja.nome;
+  $("mrole").textContent = r.papel === "owner" ? "Dono no balcão" : "Balcão";
+  $("tp").classList.toggle("hide", r.papel !== "owner");
+  $("mav").innerHTML = markHtml(L(), P, "#fff");
+  $("bs").textContent = loja.nome + " · " + loja.meta + " selos = " + loja.premio;
+  const selos = H.filter((v) => v.kind === "selo").length, pr = H.filter((v) => v.kind === "premio" || v.kind === "presente").length;
+  const gente = new Set(H.map((v) => v.serial)).size;
+  $("cnt").textContent = selos + (selos === 1 ? " selo hoje" : " selos hoje"); $("hb").textContent = selos || "";
+  $("hk").innerHTML = [["hero", "check", selos, "selos dados hoje"], ["", "users", gente, "clientes atendidos"], ["dk", "star", pr, "prêmios entregues"]]
+    .map(([c, i, v, t]) => `<div class="card kpi ${c}"><div class="ic">${ic(i)}</div><b>${v}</b><span>${t}</span></div>`).join("");
+  $("hl").innerHTML = H.length ? H.map((v) => { const k = KIND[v.kind] || KIND.selo; return `<tr class="click" data-s="${esc(v.serial)}"><td>${new Date(v.created_at).toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</td><td><div class="who"><span class="ava">${esc(initials(v.name))}</span><b>${esc(v.name)}</b></div></td><td><span class="pill ${k[2] === "ok" ? "ok" : k[2] === "dk" ? "" : "o"}">${k[0]}</span></td><td>${v.stamps}/${loja.meta}</td></tr>`; }).join("")
+    : `<tr><td colspan="4"><div class="empty"><div class="ic">${ic("clock")}</div><b>Nenhum atendimento hoje</b></div></td></tr>`;
+}
+$("hl").onclick = (e) => { const tr = e.target.closest("tr[data-s]"); if (tr) { show("atender"); open(tr.dataset.s); } };
+
+function showCli(r, note, warn) {
   cur = r;
   const c = r.cliente;
+  $("none").classList.add("hide"); $("cli").classList.remove("hide");
+  $("cav").textContent = initials(c.nome);
   $("cn").textContent = c.nome;
-  $("cinfo").textContent = phone(c.telefone) + " · " + c.visitas + " visitas · última: " + fmtDate(c.ultima);
-  $("cd").innerHTML = Array.from({ length: c.meta }, (_, i) => `<i class="${i < c.selos ? "on" : ""}"></i>`).join("");
-  $("cs").textContent = c.cheio ? "Cartão completo! Pode resgatar o prêmio." : c.selos + " de " + c.meta + " selos";
+  $("cinfo").textContent = phone(c.telefone) + " · " + c.visitas + " visitas · última " + (c.ultima ? ago(c.ultima) : "—");
+  walletCard($("cw"), L(), P, c.selos, c.nome);
   $("rp").classList.toggle("hide", !c.cheio);
   $("rg").classList.toggle("hide", !c.presente);
-  $("st").disabled = c.cheio;
-  $("msg").classList.toggle("hide", !note);
-  $("msg").textContent = note || "";
+  $("st").classList.toggle("hide", c.cheio);
+  $("st").disabled = false;
+  $("msg").className = note ? "okmsg" + (warn ? " warn" : "") : "hide";
+  $("msg").innerHTML = note ? ic(warn ? "bell" : "check") + esc(note) : "";
   $("rvb").classList.add("hide");
-  view("cli");
+  if (innerWidth < 960) $("cli").scrollIntoView({ behavior: "smooth", block: "start" });
 }
+function closeCli() { cur = null; $("cli").classList.add("hide"); $("none").classList.remove("hide"); }
 
 async function open(serial) {
-  try { show(await call("/api/balcao?a=cliente&serial=" + encodeURIComponent(serial))); }
+  try { showCli(await call("/api/balcao?a=cliente&serial=" + encodeURIComponent(serial))); }
   catch (e) { toast(e.message, true); }
 }
 
 async function startCam() {
-  try {
-    stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false });
-  } catch { return toast("Não consegui abrir a câmera. Libere o acesso no navegador.", true); }
+  try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" }, audio: false }); }
+  catch { return toast("Não consegui abrir a câmera. Libere o acesso no navegador.", true); }
   const v = $("vd");
-  v.srcObject = stream;
-  await v.play();
-  $("cam").classList.remove("hide"); $("stop").classList.remove("hide"); $("sc").classList.add("hide");
+  v.srcObject = stream; await v.play();
+  $("cam").classList.remove("hide"); $("stop").classList.remove("hide"); $("idle").classList.add("hide");
   const det = "BarcodeDetector" in window ? new BarcodeDetector({ formats: ["qr_code"] }) : null;
   const cv = document.createElement("canvas"), cx = cv.getContext("2d", { willReadFrequently: true });
   loop = setInterval(async () => {
@@ -134,48 +176,38 @@ function stopCam() {
   clearInterval(loop);
   if (stream) stream.getTracks().forEach((t) => t.stop());
   stream = null;
-  $("cam").classList.add("hide"); $("stop").classList.add("hide"); $("sc").classList.remove("hide");
+  $("cam").classList.add("hide"); $("stop").classList.add("hide"); $("idle").classList.remove("hide");
 }
-
-$("lg").addEventListener("submit", async (e) => {
-  e.preventDefault();
-  try {
-    const r = await api("/api/balcao?a=login", { method: "POST", data: { loja: $("lgl").value, pin: $("lgp").value } });
-    token = r.token; loja = r.loja;
-    keep.set("balcao:token", token); keep.set("balcao:loja", JSON.stringify(loja));
-    $("lgp").value = "";
-    view("scan");
-  } catch (err) { toast(err.message, true); }
-});
-$("out").onclick = logout;
-$("sc").onclick = startCam;
+$("idle").onclick = startCam;
 $("stop").onclick = stopCam;
 $("bc").onclick = () => $("cod").value.trim() && open($("cod").value.trim().toUpperCase());
-$("bs").onclick = async () => {
+const search = async () => {
   try {
     const r = await call("/api/balcao?a=busca&tel=" + encodeURIComponent($("tel").value));
-    $("rs").innerHTML = r.lista.length ? r.lista.map((x, i) => `<button data-i="${i}"><b>${esc(x.cliente.nome)}</b><br><span class="sm mute">${esc(phone(x.cliente.telefone))} · ${x.cliente.selos}/${x.cliente.meta} selos</span></button>`).join("") : '<p class="mute">Ninguém com esse número.</p>';
-    $("rs").onclick = (e) => { const b = e.target.closest("button[data-i]"); if (b) show(r.lista[b.dataset.i]); };
+    $("rs").innerHTML = r.lista.length ? r.lista.map((x, i) => `<button data-i="${i}"><span class="ava">${esc(initials(x.cliente.nome))}</span><span style="flex:1"><b>${esc(x.cliente.nome)}</b><br><span class="sm mute">${esc(phone(x.cliente.telefone))}</span></span><span class="pill o">${x.cliente.selos}/${x.cliente.meta}</span></button>`).join("") : '<p class="mute sm">Ninguém com esse número.</p>';
+    $("rs").onclick = (e) => { const b = e.target.closest("button[data-i]"); if (b) showCli(r.lista[b.dataset.i]); };
   } catch (err) { toast(err.message, true); }
 };
+$("bsr").onclick = search;
+$("tel").onkeydown = (e) => { if (e.key === "Enter") search(); };
 $("st").onclick = async () => {
   $("st").disabled = true;
   try {
     const r = await call("/api/balcao?a=selo", { method: "POST", data: { serial: cur.cliente.serial } });
-    show(r, r.aviso || (r.cliente.cheio ? "Selo dado. Cartão completo!" : "Selo dado! " + r.cliente.selos + " de " + r.cliente.meta + (r.bonus ? " (com bônus de indicação)" : "")));
+    showCli(r, r.aviso || (r.cliente.cheio ? "Selo dado. Cartão completo! Pode entregar o prêmio." : "Selo dado! " + r.cliente.selos + " de " + r.cliente.meta + (r.bonus ? " (com bônus de indicação)" : "")), !!r.aviso);
+    loadHoje();
   } catch (err) { toast(err.message, true); $("st").disabled = false; }
 };
 const redeem = (o) => async () => {
-  try { const r = await call("/api/balcao?a=resgatar", { method: "POST", data: { serial: cur.cliente.serial, o } }); show(r, r.aviso || (o === "presente" ? "Presente resgatado." : "Prêmio resgatado!")); }
+  try { const r = await call("/api/balcao?a=resgatar", { method: "POST", data: { serial: cur.cliente.serial, o } }); showCli(r, r.aviso || (o === "presente" ? "Presente resgatado." : "Prêmio resgatado! Cartão zerado."), !!r.aviso); loadHoje(); }
   catch (err) { toast(err.message, true); }
 };
 $("rp").onclick = redeem("premio");
 $("rg").onclick = redeem("presente");
-$("back").onclick = () => { cur = null; $("rs").innerHTML = ""; $("tel").value = ""; view("scan"); };
+$("back").onclick = () => { closeCli(); $("rs").innerHTML = ""; $("tel").value = ""; };
 $("rv").onclick = () => { $("rvq").innerHTML = qrSvg(cur.reenviar); $("rvb").classList.toggle("hide"); };
 
-if (location.hash === "#sair") logout();
-view(token ? "scan" : "login");
+if (token) loadHoje().then(() => show(location.hash === "#hoje" ? "hoje" : "atender")).catch((e) => toast(e.message, true));
 }
 </script>
 </body>

@@ -6,7 +6,7 @@ const apple = require("../lib/apple");
 const { handle, send, body, query, baseUrl, fail } = require("../lib/http");
 const { digits } = require("../lib/text");
 
-const pub = (s) => ({ id: s.id, nome: s.name, tipo: s.kind, cor: s.color, icone: s.icon, meta: s.goal, premio: s.reward, regras: s.rules, indicacao: s.ref_on });
+const pub = (s) => ({ id: s.id, nome: s.name, tipo: s.kind, cor: s.color, icone: s.icon, meta: s.goal, premio: s.reward, regras: s.rules, indicacao: s.ref_on, v: new Date(s.updated_at || 0).getTime() });
 
 async function resolve(q) {
   const sql = db();
