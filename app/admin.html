@@ -168,7 +168,7 @@ $("gf").addEventListener("submit", async (e) => {
 });
 $("vf").addEventListener("submit", async (e) => {
   e.preventDefault();
-  try { const r = await call("/api/admin?a=vincular", { method: "POST", data: { codigo: $("vc").value, loja: $("vl").value || null } }); toast($("vl").value ? "Plaquinha " + r.codigo + " ligada." : "Plaquinha " + r.codigo + " solta."); $("vc").value = ""; loadPlates(); loadStores(); }
+  try { const r = await call("/api/admin?a=vincular", { method: "POST", data: { codigo: $("vc").value, loja: $("vl").value || null } }); toast($("vl").value ? "Plaquinha " + r.codigo + " ligada." : "Plaquinha " + r.codigo + " solta."); $("vc").value = ""; $("pf").value = $("vl").value ? "ligadas" : "livres"; loadPlates(); loadStores(); }
   catch (err) { toast(err.message, true); }
 });
 
