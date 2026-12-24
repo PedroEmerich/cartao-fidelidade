@@ -83,7 +83,8 @@
         <div class="card grid"><label class="chk"><input type="checkbox" id="c_bday_on">Presente de aniversário</label><div><label for="c_bday_msg">Mensagem</label><textarea id="c_bday_msg"></textarea></div><label class="chk"><input type="checkbox" id="c_ref_on">Indicação de amigos (os dois ganham 1 selo)</label></div>
       </div>
       <h2 style="margin-top:8px">Aviso quando passar perto</h2>
-      <p class="mute sm">Coloque a localização da loja (no Google Maps, toque e segure no ponto e copie os números). O celular decide quando mostrar.</p>
+      <p class="mute sm">Jeito fácil: estando dentro da loja, toque em <b>Usar onde estou agora</b>. Ou cole o link do Google Maps da loja. O iPhone mostra o aviso na tela bloqueada quando o cliente passa perto (uns 100 m).</p>
+      <div class="row"><button class="btn dk" type="button" id="geo" style="width:auto;padding:0 20px">Usar onde estou agora</button><input id="gmap" placeholder="ou cole o link do Google Maps" style="flex:1 1 260px"></div>
       <div class="grid g3">
         <div><label for="c_lat">Latitude</label><input id="c_lat" inputmode="decimal" placeholder="-23.5505"></div>
         <div><label for="c_lng">Longitude</label><input id="c_lng" inputmode="decimal" placeholder="-46.6333"></div>
@@ -240,6 +241,21 @@ async function boot() {
 }
 boot();
 }
+
+$("geo").onclick = () => {
+  if (!navigator.geolocation) return toast("Este aparelho não dá a localização.");
+  toast("Pegando localização...");
+  navigator.geolocation.getCurrentPosition((p) => {
+    $("c_lat").value = p.coords.latitude.toFixed(6); $("c_lng").value = p.coords.longitude.toFixed(6);
+    toast("Localização pega. Clique em Salvar.");
+  }, () => toast("Não deu. Libere a localização no navegador."), { enableHighAccuracy: true, timeout: 15000 });
+};
+$("gmap").oninput = () => {
+  const t = decodeURIComponent($("gmap").value);
+  const m = t.match(/!3d(-?\d+\.\d+)!4d(-?\d+\.\d+)/) || t.match(/@(-?\d+\.\d+),(-?\d+\.\d+)/) || t.match(/(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/);
+  if (m) { $("c_lat").value = m[1]; $("c_lng").value = m[2]; toast("Localização lida. Clique em Salvar."); }
+  else if (t.includes("goo.gl")) toast("Link curto não dá. Abra o link e copie o endereço grande da barra.");
+};
 </script>
 </body>
 </html>
