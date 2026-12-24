@@ -28,7 +28,12 @@
 .mbrand{display:none;color:var(--ink)}
 @media(max-width:900px){.mbrand{display:flex;justify-content:center}}
 .who-is{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.who-is div{border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;font-size:12px;color:var(--mute);background:rgba(255,255,255,.6)}
+.who-is button{position:relative;font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center;font-size:12px;color:var(--mute);background:rgba(255,255,255,.6);transition:transform .15s,box-shadow .15s,border-color .15s}
+.who-is button:hover{transform:translateY(-2px);border-color:var(--or);box-shadow:0 10px 24px -12px rgba(255,106,0,.55);background:#fff}
+.who-is button.on{border-color:rgba(255,106,0,.45)}
+.who-is button.on::after{content:"1 clique";position:absolute;top:6px;right:6px;font-size:9.5px;font-weight:800;color:#fff;background:var(--or);border-radius:999px;padding:1px 6px}
+.who-is i{display:block;font-style:normal;font-size:10.5px;color:var(--or);margin-top:3px;text-decoration:underline}
+.who-is i:empty{display:none}
 .who-is b{display:block;color:var(--ink);font-size:13px}
 .who-is svg{display:block;margin:0 auto 4px;stroke:var(--or)}
 .pw{position:relative}.pw button{position:absolute;right:6px;top:50%;translate:0 -50%;border:0;background:none;color:var(--mute);cursor:pointer;width:36px;height:36px;display:grid;place-items:center}
@@ -54,9 +59,9 @@
         <p class="sm mute" id="tip" role="status"></p>
       </form>
       <div class="who-is">
-        <div data-ic="store"><b>Dono</b>e-mail + senha</div>
-        <div data-ic="scan"><b>Balcão</b>código da loja + PIN</div>
-        <div data-ic="key"><b>EMERICH</b>admin + senha</div>
+        <button type="button" data-k="dono" data-ic="store"><b>Dono</b>e-mail + senha<i></i></button>
+        <button type="button" data-k="balcao" data-ic="scan"><b>Balcão</b>código da loja + PIN<i></i></button>
+        <button type="button" data-k="admin" data-ic="key"><b>EMERICH</b>admin + senha<i></i></button>
       </div>
     </div>
   </div>
@@ -72,9 +77,29 @@ walletCard(b, { nome: "Navalha Barbearia", cor: "#16463C", icone: "cut", meta: 8
 $("stk").append(a.firstChild, b.firstChild);
 $("stk").insertAdjacentHTML("beforeend", '<div class="glass"><b>Navalha Barbearia</b>Rafael, faz 15 dias que não te vemos. Essa semana tem bônus! 💈</div>');
 
+const kindOf = (v) => v === "admin" ? "admin" : v.includes("@") ? "dono" : v ? "balcao" : "";
+// Quick login for testing: remembers the last good login of each kind in THIS browser only.
+const Q = JSON.parse(keep.get("fid:rapido") || "{}");
+const saveQ = () => keep.set("fid:rapido", JSON.stringify(Q));
+const paintQ = () => document.querySelectorAll(".who-is button").forEach((b) => {
+  const q = Q[b.dataset.k];
+  b.classList.toggle("on", !!q);
+  b.title = q ? "Entrar como " + q.u : "Entre uma vez com este tipo de login; depois é só clicar aqui";
+  b.querySelector("i").textContent = q ? "esquecer" : "";
+});
+document.querySelector(".who-is").onclick = (e) => {
+  const b = e.target.closest("button"); if (!b) return;
+  const k = b.dataset.k;
+  if (e.target.tagName === "I") { delete Q[k]; saveQ(); paintQ(); toast("Login rápido esquecido."); return; }
+  const q = Q[k];
+  if (q) { $("u").value = q.u; $("p").value = q.p; tip(); $("f").requestSubmit(); return; }
+  $("u").value = k === "admin" ? "admin" : ""; $("p").value = ""; tip();
+  (k === "admin" ? $("p") : $("u")).focus();
+  toast("Entre uma vez. Depois este botão entra direto.");
+};
 const tip = () => {
   const v = $("u").value.trim().toLowerCase();
-  const k = v === "admin" ? "admin" : v.includes("@") ? "dono" : v ? "balcao" : "";
+  const k = kindOf(v);
   $("pl").textContent = k === "balcao" ? "PIN do balcão" : "Senha";
   $("p").inputMode = k === "balcao" ? "numeric" : "text";
   $("tip").textContent = { admin: "Entrando como EMERICH (admin).", dono: "Entrando como dono da loja.", balcao: "Entrando no balcão da loja “" + v + "”." }[k] || "";
@@ -88,12 +113,15 @@ $("f").addEventListener("submit", async (e) => {
     const r = await api("/api/login", { method: "POST", data: { usuario: $("u").value, senha: $("p").value } });
     ses.set(r);
     if (r.loja) keep.set("fid:loja", JSON.stringify(r.loja));
-    keep.set("fid:user", $("u").value.trim().toLowerCase());
+    const u = $("u").value.trim().toLowerCase();
+    keep.set("fid:user", u);
+    Q[kindOf(u)] = { u, p: $("p").value }; saveQ();
     const back = new URLSearchParams(location.search).get("volta");
     const okBack = back && (r.papel === "admin" ? back === "/admin" : r.papel === "owner" ? ["/painel", "/balcao"].includes(back) : back === "/balcao");
     location.href = okBack ? back : r.destino;
   } catch (err) { toast(err.message, true); $("go").disabled = false; $("go").textContent = "Entrar"; }
 });
+paintQ();
 const last = keep.get("fid:user"); if (last) { $("u").value = last; tip(); $("p").focus(); } else $("u").focus();
 </script>
 </body>
