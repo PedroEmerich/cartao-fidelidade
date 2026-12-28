@@ -149,11 +149,34 @@ function markHtml(L, P, color) {
   if (L.ownSrc) return `<img src="${L.ownSrc}" alt="">`;
   return `<svg viewBox="0 0 24 24"><path d="${(P || {})[L.icone] || ""}" fill="${color}"/></svg>`;
 }
+// True when white text would be hard to read on this color (same rule as the server).
+function isLight(hex) {
+  const v = parseInt(String(hex || "").replace("#", ""), 16) || 0;
+  const [r, g, b] = [16, 8, 0].map((s) => ((v >> s) & 255) / 255);
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.62;
+}
+// Average color of the top and bottom edges of a picture, so the card around the strip matches it.
+function edgeColor(src) {
+  return new Promise((ok) => {
+    const im = new Image();
+    im.onload = () => {
+      const c = document.createElement("canvas"); c.width = 60; c.height = 20;
+      const x = c.getContext("2d"); x.drawImage(im, 0, 0, 60, 20);
+      const d = [...x.getImageData(0, 0, 60, 3).data, ...x.getImageData(0, 17, 60, 3).data];
+      const t = [0, 0, 0];
+      for (let i = 0; i < d.length; i += 4) { t[0] += d[i]; t[1] += d[i + 1]; t[2] += d[i + 2]; }
+      const n = d.length / 4;
+      ok("#" + t.map((v) => Math.round(v / n).toString(16).padStart(2, "0")).join(""));
+    };
+    im.onerror = () => ok(null);
+    im.src = src;
+  });
+}
 // Draws the Wallet-style card. L = { nome, cor, icone, meta, premio, ownSrc, bgSrc, escuro }, n = stamps
 function walletCard(el, L, P, n = 3, cliente = "Rafael Lima") {
   const per = L.meta > 6 ? Math.ceil(L.meta / 2) : L.meta;
   const dots = Array.from({ length: L.meta }, (_, i) => `<i class="${i < n ? "on" : ""}">${i < n ? markHtml(L, P, L.cor) : ""}</i>`).join("");
-  el.innerHTML = `<div class="wcard" style="--c:${esc(L.cor)}">
+  el.innerHTML = `<div class="wcard${isLight(L.cor) ? " lt" : ""}" style="--c:${esc(L.cor)}">
     <div class="wc-top"><div class="wc-logo">${markHtml(L, P, "#fff")}</div><div class="wc-name">${esc(L.nome || "Sua loja")}</div><div class="wc-h"><small>SELOS</small><b>${n}/${L.meta}</b></div></div>
     <div class="wc-strip" style="--dim:${L.bgSrc ? (L.escuro ?? 35) / 100 : 0};${L.bgSrc ? `background-image:url('${L.bgSrc}')` : ""}"><div class="wc-dots" style="--per:${per};width:${Math.min(82, per * 15)}%">${dots}</div></div>
     <div class="wc-f"><div><small>CLIENTE</small><b>${esc(cliente)}</b></div><div><small>PRÊMIO</small><b>${esc(L.premio || "—")}</b></div></div>

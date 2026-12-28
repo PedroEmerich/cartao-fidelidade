@@ -146,7 +146,7 @@
               <div><label>Ícone</label><div class="icons" id="icg"></div><input type="file" id="fic" accept="image/png,image/jpeg,image/webp" hidden><p class="hint">Use um dos nossos ou suba o seu (logo da loja). Quadrado fica melhor.</p></div>
               <div><label>Fundo da cartela de selos</label>
                 <div class="bgbox" id="bgb"><span data-ic="upload">Subir imagem de fundo</span></div><input type="file" id="fbg" accept="image/png,image/jpeg,image/webp" hidden>
-                <div class="row" style="margin-top:10px"><label for="c_bg_dim" style="margin:0">Escurecer o fundo</label><input type="range" id="c_bg_dim" min="0" max="80" style="flex:1 1 160px"><span class="sm mute" id="dimv"></span><button type="button" class="btn gh sm" id="bgx" data-ic="trash">Tirar fundo</button></div>
+                <div class="row" style="margin-top:10px"><label for="c_bg_dim" style="margin:0">Escurecer o fundo</label><input type="range" id="c_bg_dim" min="0" max="80" style="flex:1 1 160px"><span class="sm mute" id="dimv"></span><button type="button" class="btn ln sm" id="bgc" data-ic="spark">Cor do cartão igual à imagem</button><button type="button" class="btn gh sm" id="bgx" data-ic="trash">Tirar fundo</button></div>
                 <p class="hint">Uma foto da loja, do produto ou uma textura. Escureça para os selos aparecerem bem.</p></div>
             </div>
             <div class="card fs">
@@ -364,7 +364,16 @@ $("icg").onclick = (e) => {
 };
 $("fic").onchange = async (e) => { try { own = await shrink(e.target.files[0], 256, 256, "image/png"); pickIcon("__own"); toast("Ícone pronto. Clique em Salvar."); } catch (err) { toast(err.message, true); } e.target.value = ""; };
 $("bgb").onclick = () => $("fbg").click();
-$("fbg").onchange = async (e) => { try { bg = await shrink(e.target.files[0], 1125, 369, "image/jpeg", 0.82); preview(); toast("Fundo pronto. Clique em Salvar."); } catch (err) { toast(err.message, true); } e.target.value = ""; };
+$("fbg").onchange = async (e) => {
+  try {
+    bg = await shrink(e.target.files[0], 1125, 369, "image/jpeg", 0.82);
+    const c = await edgeColor(bg);
+    if (c) pickColor(c); else preview();
+    toast("Fundo pronto. A cor do cartão foi ajustada à imagem. Clique em Salvar.");
+  } catch (err) { toast(err.message, true); }
+  e.target.value = "";
+};
+$("bgc").onclick = async () => { const src = bg || (D.loja.bg_img ? imgUrl("bg") : null); const c = src && await edgeColor(src); if (c) { pickColor(c); toast("Cor ajustada à imagem."); } };
 $("bgx").onclick = () => { bg = null; preview(); };
 $("c_bg_dim").oninput = preview;
 $("pvs").oninput = preview;
@@ -377,7 +386,7 @@ function preview() {
   $("pvn").textContent = $("pvs").value + " de " + L0.meta;
   $("bgb").classList.toggle("has", !!L0.bgSrc);
   $("bgb").style.backgroundImage = L0.bgSrc ? `linear-gradient(rgba(0,0,0,${L0.escuro / 100}),rgba(0,0,0,${L0.escuro / 100})),url('${L0.bgSrc}')` : "";
-  $("bgx").classList.toggle("hide", !L0.bgSrc);
+  $("bgx").classList.toggle("hide", !L0.bgSrc); $("bgc").classList.toggle("hide", !L0.bgSrc);
   $("dimv").textContent = L0.escuro + "%";
   for (const b of $("icg").querySelectorAll("button[data-i] path")) b.setAttribute("fill", L0.cor);
 }

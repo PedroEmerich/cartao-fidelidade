@@ -192,7 +192,8 @@ tbody tr:last-child td{border-bottom:0}
 .wc-h{text-align:right;line-height:1.1}.wc-h small{display:block;font-size:9.5px;font-weight:700;opacity:.85;letter-spacing:.05em}.wc-h b{font-size:18px}
 .wc-strip{position:relative;aspect-ratio:375/123;background:linear-gradient(135deg,var(--c),color-mix(in srgb,var(--c) 78%,#000));background-size:cover;background-position:center;display:grid;place-items:center}
 .wc-strip::before{content:"";position:absolute;inset:0;background:rgba(0,0,0,var(--dim,0))}
-.wc-dots{position:relative;display:grid;grid-template-columns:repeat(var(--per,5),1fr);gap:7px 10px;width:82%}
+.wc-dots{position:relative;display:grid;grid-template-columns:repeat(var(--per,5),1fr);gap:7px 10px;width:82%;padding:9px 11px;border-radius:14px;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.38);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:0 3px 10px rgba(0,0,0,.12);box-sizing:border-box}
+.wcard.lt{color:#16181c}.wcard.lt .wc-f small,.wcard.lt .wc-h small{color:#46484e;opacity:1}
 .wc-dots i{aspect-ratio:1;border-radius:50%;border:2px dashed rgba(255,255,255,.8);display:grid;place-items:center;overflow:hidden}
 .wc-dots i.on{border:0;background:#fff;box-shadow:0 2px 5px rgba(0,0,0,.2)}
 .wc-dots i.on svg{width:62%;height:62%}.wc-dots i.on img{width:72%;height:72%;border-radius:50%;object-fit:cover}
