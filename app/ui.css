@@ -186,6 +186,7 @@ tbody tr:last-child td{border-bottom:0}
 .wcard{--c:#FF6A00;position:relative;width:100%;max-width:360px;margin:0 auto;border-radius:18px;background:var(--c);color:#fff;overflow:hidden;box-shadow:var(--sh3),inset 0 1px 0 rgba(255,255,255,.2);font-size:12px}
 .wcard::after{content:"";position:absolute;inset:0;background:linear-gradient(125deg,rgba(255,255,255,.18),transparent 38%);pointer-events:none}
 .wc-top{display:flex;align-items:center;gap:9px;padding:12px 14px}
+.wc-wide{height:30px;max-width:96px;object-fit:contain;object-position:left center;flex:none}
 .wc-logo{width:30px;height:30px;border-radius:8px;flex:none;overflow:hidden;display:grid;place-items:center}
 .wc-logo img{width:100%;height:100%;object-fit:cover}.wc-logo svg{width:26px;height:26px}
 .wc-name{flex:1;font-weight:700;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

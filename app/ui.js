@@ -177,12 +177,28 @@ function walletCard(el, L, P, n = 3, cliente = "Rafael Lima") {
   const per = L.meta > 6 ? Math.ceil(L.meta / 2) : L.meta;
   const dots = Array.from({ length: L.meta }, (_, i) => `<i class="${i < n ? "on" : ""}">${i < n ? markHtml(L, P, L.cor) : ""}</i>`).join("");
   el.innerHTML = `<div class="wcard${isLight(L.cor) ? " lt" : ""}" style="--c:${esc(L.cor)}">
-    <div class="wc-top"><div class="wc-logo">${markHtml(L, P, "#fff")}</div><div class="wc-name">${esc(L.nome || "Sua loja")}</div><div class="wc-h"><small>SELOS</small><b>${n}/${L.meta}</b></div></div>
+    <div class="wc-top">${L.logoSrc ? `<img class="wc-wide" src="${esc(L.logoSrc)}" alt="">` : `<div class="wc-logo">${markHtml(L, P, "#fff")}</div>`}<div class="wc-name">${!L.logoSrc || L.logoNome ? esc(L.nome || "Sua loja") : ""}</div><div class="wc-h"><small>SELOS</small><b>${n}/${L.meta}</b></div></div>
     <div class="wc-strip" style="--dim:${L.bgSrc ? (L.escuro ?? 35) / 100 : 0};${L.bgSrc ? `background-image:url('${L.bgSrc}')` : ""}"><div class="wc-dots" style="--per:${per};width:${Math.min(82, per * 15)}%">${dots}</div></div>
     <div class="wc-f"><div><small>CLIENTE</small><b>${esc(cliente)}</b></div><div><small>PRÊMIO</small><b>${esc(L.premio || "—")}</b></div></div>
     <div class="wc-qr">${typeof qrcode === "function" ? qrSvg("EMERICH-PREVIEW") : ""}</div></div>`;
 }
 
+// Resize keeping the whole picture (no crop), transparent PNG, at most w x h.
+function fit(file, w, h) {
+  return new Promise((ok, bad) => {
+    if (!file || !/^image\//.test(file.type)) return bad(new Error("Escolha uma imagem (PNG ou JPG)."));
+    const im = new Image();
+    im.onload = () => {
+      const s = Math.min(w / im.width, h / im.height, 1);
+      const c = document.createElement("canvas"); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
+      const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, c.width, c.height);
+      URL.revokeObjectURL(im.src);
+      ok(c.toDataURL("image/png"));
+    };
+    im.onerror = () => bad(new Error("Não consegui abrir essa imagem."));
+    im.src = URL.createObjectURL(file);
+  });
+}
 // Resize an uploaded picture in the browser (cover crop) and return a data URL.
 function shrink(file, w, h, type = "image/jpeg", q = 0.84) {
   return new Promise((ok, bad) => {

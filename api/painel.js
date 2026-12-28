@@ -5,7 +5,7 @@ const { ICONS, ICON_NAMES, DATA } = require("../lib/images");
 const { handle, send, body, query, baseUrl, fail } = require("../lib/http");
 const { sign, need, check, hash } = require("../lib/auth");
 
-const SETTINGS = ["name", "kind", "color", "icon", "goal", "reward", "rules", "near_text", "lat", "lng", "away_on", "away_days", "away_msg", "bday_on", "bday_msg", "ref_on", "icon_img", "bg_img", "bg_dim"];
+const SETTINGS = ["name", "kind", "color", "icon", "goal", "reward", "rules", "near_text", "lat", "lng", "away_on", "away_days", "away_msg", "bday_on", "bday_msg", "ref_on", "icon_img", "bg_img", "bg_dim", "logo_img", "logo_name"];
 const LIMIT = 2; // manual messages per store per day (Google allows 3 per card)
 
 function clean(b) {
@@ -16,9 +16,9 @@ function clean(b) {
   if ("goal" in o) { o.goal = Math.round(Number(o.goal)); if (!(o.goal >= 3 && o.goal <= 15)) fail(400, "Meta entre 3 e 15 selos."); }
   if ("away_days" in o) { o.away_days = Math.round(Number(o.away_days)); if (!(o.away_days >= 3 && o.away_days <= 180)) fail(400, "Dias entre 3 e 180."); }
   for (const k of ["lat", "lng"]) if (k in o) o[k] = o[k] === "" || o[k] === null ? null : Number(o[k]);
-  for (const k of ["away_on", "bday_on", "ref_on"]) if (k in o) o[k] = !!o[k];
+  for (const k of ["away_on", "bday_on", "ref_on", "logo_name"]) if (k in o) o[k] = !!o[k];
   for (const k of ["name", "kind", "reward", "rules", "near_text", "away_msg", "bday_msg"]) if (k in o) o[k] = String(o[k]).slice(0, 400);
-  for (const k of ["icon_img", "bg_img"]) if (k in o) {
+  for (const k of ["icon_img", "bg_img", "logo_img"]) if (k in o) {
     if (!o[k]) o[k] = null;
     else if (!DATA.test(o[k]) || o[k].length > 900000) fail(400, "Imagem inválida ou grande demais.");
   }
@@ -92,7 +92,7 @@ module.exports = handle(async (req, res) => {
     const o = clean(await body(req));
     if (Object.keys(o).length) await sql`update stores set ${sql({ ...o, updated_at: new Date() })} where id = ${s.id}`;
     // card look may have changed: refresh all cards
-    const looks = ["name", "color", "icon", "goal", "reward", "rules", "near_text", "lat", "lng", "ref_on", "icon_img", "bg_img", "bg_dim"];
+    const looks = ["name", "color", "icon", "goal", "reward", "rules", "near_text", "lat", "lng", "ref_on", "icon_img", "bg_img", "bg_dim", "logo_img", "logo_name"];
     let n = 0;
     if (looks.some((k) => k in o)) {
       const list = await sql`update customers set updated_at = now() where store_id = ${s.id} returning *`;

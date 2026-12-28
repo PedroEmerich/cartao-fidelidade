@@ -29,6 +29,8 @@ create table if not exists stores (
   active boolean not null default true,
   icon_img text,                            -- ícone próprio (data URL PNG)
   bg_img text,                              -- fundo da cartela (data URL JPEG)
+  logo_img text,                            -- logo largo no topo do cartão Apple (data URL PNG)
+  logo_name boolean not null default false, -- mostrar o nome ao lado do logo
   bg_dim int not null default 35,           -- escurecer o fundo (0 a 80)
   updated_at timestamptz not null default now(),
   created_at timestamptz not null default now()

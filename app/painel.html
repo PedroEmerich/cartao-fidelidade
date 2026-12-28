@@ -27,6 +27,12 @@
 .colors button{width:30px;height:30px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line2);cursor:pointer}
 .colors input{width:52px;height:34px;min-height:0;border-radius:10px}
 .bgbox{position:relative;border-radius:16px;aspect-ratio:375/123;border:1.5px dashed var(--line2);display:grid;place-items:center;background:rgba(255,255,255,.6) center/cover;cursor:pointer;color:var(--mute);font-weight:700;overflow:hidden}
+label .size{float:right;font-weight:600;font-size:11.5px;color:var(--mute);background:rgba(20,22,26,.05);border-radius:999px;padding:2px 9px}
+.lgbox{display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:14px;align-items:center}
+.lgprev{aspect-ratio:160/50;border-radius:14px;border:1.5px dashed var(--line2);display:grid;place-items:center;cursor:pointer;color:var(--mute);font-weight:700;background:var(--c,#1b1e23);padding:8px 12px;overflow:hidden}
+.lgprev span{display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.8)}
+.lgprev img{max-width:100%;max-height:100%;object-fit:contain;justify-self:start}
+@media(max-width:600px){.lgbox{grid-template-columns:1fr}label .size{float:none;display:inline-block;margin-left:6px}}
 .bgbox.has{border-style:solid;color:transparent}
 .bgbox span{display:flex;align-items:center;gap:8px}
 .sbar{position:sticky;bottom:16px;z-index:5;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:rgba(27,30,35,.88);backdrop-filter:blur(16px);color:#fff;box-shadow:var(--sh3)}
@@ -143,11 +149,15 @@
               <div class="hd" style="margin:0"><span class="chip" data-ic="image"></span><h2>Visual do cartão</h2></div>
               <div class="grid g2"><div><label for="c_name">Nome da loja</label><input id="c_name" required></div><div><label for="c_kind">Tipo de negócio</label><input id="c_kind" placeholder="Barbearia"></div></div>
               <div><label>Cor</label><div class="colors" id="cols"></div></div>
-              <div><label>Ícone</label><div class="icons" id="icg"></div><input type="file" id="fic" accept="image/png,image/jpeg,image/webp" hidden><p class="hint">Use um dos nossos ou suba o seu (logo da loja). Quadrado fica melhor.</p></div>
-              <div><label>Fundo da cartela de selos</label>
+              <div><label>Ícone <span class="size">quadrado 1:1 · 512 × 512 px · PNG</span></label><div class="icons" id="icg"></div><input type="file" id="fic" accept="image/png,image/jpeg,image/webp" hidden><p class="hint">Aparece dentro de cada selo e no aviso do celular. Use um dos nossos ou suba o seu: um símbolo simples, sem texto pequeno.</p></div>
+              <div><label>Logo da loja <span class="size">horizontal até 3,2:1 · 480 × 150 px · PNG transparente</span></label>
+                <div class="lgbox"><div class="lgprev" id="lgp"><span data-ic="upload">Subir logo</span></div><input type="file" id="flg" accept="image/png,image/jpeg,image/webp" hidden>
+                  <div class="fs" style="gap:8px"><label class="chk"><input type="checkbox" class="sw" id="c_logo_name">Mostrar o nome da loja ao lado do logo</label><button type="button" class="btn gh sm" id="lgx" data-ic="trash" style="justify-self:start">Tirar logo</button></div></div>
+                <p class="hint">Fica no topo do cartão, à esquerda. Sem logo, aparece o ícone com o nome da loja. Use o logo claro em cartão escuro (e escuro em cartão claro).</p></div>
+              <div><label>Fundo da cartela de selos <span class="size">3:1 · 1125 × 369 px · JPG ou PNG</span></label>
                 <div class="bgbox" id="bgb"><span data-ic="upload">Subir imagem de fundo</span></div><input type="file" id="fbg" accept="image/png,image/jpeg,image/webp" hidden>
                 <div class="row" style="margin-top:10px"><label for="c_bg_dim" style="margin:0">Escurecer o fundo</label><input type="range" id="c_bg_dim" min="0" max="80" style="flex:1 1 160px"><span class="sm mute" id="dimv"></span><button type="button" class="btn ln sm" id="bgc" data-ic="spark">Cor do cartão igual à imagem</button><button type="button" class="btn gh sm" id="bgx" data-ic="trash">Tirar fundo</button></div>
-                <p class="hint">Uma foto da loja, do produto ou uma textura. Escureça para os selos aparecerem bem.</p></div>
+                <p class="hint">Uma foto da loja, do produto ou uma textura. O meio fica coberto pelo vidro dos selos: deixe os detalhes nas laterais. Outro formato é cortado pelo meio.</p></div>
             </div>
             <div class="card fs">
               <div class="hd" style="margin:0"><span class="chip" data-ic="star"></span><h2>Prêmio e regras</h2></div>
@@ -200,7 +210,7 @@
 {
 const token = ses.need("owner");
 let D = null, L = [], P = {}, sel = null, aud = "todos", filt = "";
-let own, bg; // undefined = unchanged, null = removed, string = new picture
+let own, bg, lg; // undefined = unchanged, null = removed, string = new picture
 const COLORS = ["#FF6A00", "#E8441C", "#E0527F", "#7C3AED", "#2563EB", "#0EA5E9", "#16463C", "#16A34A", "#A16207", "#1F2328"];
 const TPL = {
   todos: ["Horário vazio agora! {nome}, hoje tem desconto até as 17h.", "Novidade na loja! Vem conferir, {nome}.", "{nome}, faltam só {faltam} selos para o seu prêmio!"],
@@ -224,6 +234,7 @@ const imgUrl = (k) => `/api/img?s=${D.loja.id}&k=${k}&v=${new Date(D.loja.update
 const look = () => ({
   nome: $("c_name").value, cor: $("cols").dataset.v, icone: $("icg").dataset.v, meta: Math.max(3, Math.min(15, +$("c_goal").value || 10)), premio: $("c_reward").value,
   ownSrc: own === undefined ? (D.loja.icon_img ? imgUrl("own") : null) : own, bgSrc: bg === undefined ? (D.loja.bg_img ? imgUrl("bg") : null) : bg, escuro: +$("c_bg_dim").value,
+  logoSrc: lg === undefined ? (D.loja.logo_img ? imgUrl("logo") : null) : lg, logoNome: $("c_logo_name").checked,
 });
 
 async function load() {
@@ -254,8 +265,8 @@ async function load() {
 
   // config form
   for (const k of ["name", "kind", "reward", "goal", "rules", "away_days", "away_msg", "bday_msg", "lat", "lng", "near_text", "bg_dim"]) $("c_" + k).value = l[k] ?? "";
-  for (const k of ["away_on", "bday_on", "ref_on"]) $("c_" + k).checked = !!l[k];
-  own = bg = undefined;
+  for (const k of ["away_on", "bday_on", "ref_on", "logo_name"]) $("c_" + k).checked = !!l[k];
+  own = bg = lg = undefined;
   pickColor(l.color); pickIcon(l.icon_img ? "__own" : l.icon);
   $("locst").textContent = l.lat != null ? "ligado" : "desligado"; $("locst").className = "pill " + (l.lat != null ? "ok" : "");
   $("md").value = Math.min(l.away_days, 15);
@@ -362,7 +373,7 @@ $("icg").onclick = (e) => {
   if (b.dataset.i === "__own") return;
   pickIcon(b.dataset.i);
 };
-$("fic").onchange = async (e) => { try { own = await shrink(e.target.files[0], 256, 256, "image/png"); pickIcon("__own"); toast("Ícone pronto. Clique em Salvar."); } catch (err) { toast(err.message, true); } e.target.value = ""; };
+$("fic").onchange = async (e) => { try { own = await shrink(e.target.files[0], 512, 512, "image/png"); pickIcon("__own"); toast("Ícone pronto. Clique em Salvar."); } catch (err) { toast(err.message, true); } e.target.value = ""; };
 $("bgb").onclick = () => $("fbg").click();
 $("fbg").onchange = async (e) => {
   try {
@@ -376,6 +387,10 @@ $("fbg").onchange = async (e) => {
 $("bgc").onclick = async () => { const src = bg || (D.loja.bg_img ? imgUrl("bg") : null); const c = src && await edgeColor(src); if (c) { pickColor(c); toast("Cor ajustada à imagem."); } };
 $("bgx").onclick = () => { bg = null; preview(); };
 $("c_bg_dim").oninput = preview;
+$("lgp").onclick = () => $("flg").click();
+$("flg").onchange = async (e) => { try { lg = await fit(e.target.files[0], 480, 150); preview(); toast("Logo pronto. Clique em Salvar."); } catch (err) { toast(err.message, true); } e.target.value = ""; };
+$("lgx").onclick = () => { lg = null; preview(); };
+$("c_logo_name").onchange = preview;
 $("pvs").oninput = preview;
 for (const id of ["c_name", "c_reward", "c_goal"]) $(id).addEventListener("input", preview);
 function preview() {
@@ -388,15 +403,19 @@ function preview() {
   $("bgb").style.backgroundImage = L0.bgSrc ? `linear-gradient(rgba(0,0,0,${L0.escuro / 100}),rgba(0,0,0,${L0.escuro / 100})),url('${L0.bgSrc}')` : "";
   $("bgx").classList.toggle("hide", !L0.bgSrc); $("bgc").classList.toggle("hide", !L0.bgSrc);
   $("dimv").textContent = L0.escuro + "%";
+  $("lgp").style.setProperty("--c", L0.cor);
+  $("lgp").innerHTML = L0.logoSrc ? `<img src="${L0.logoSrc}" alt="Logo">` : `<span>${ic("upload")}Subir logo</span>`;
+  $("lgx").classList.toggle("hide", !L0.logoSrc);
   for (const b of $("icg").querySelectorAll("button[data-i] path")) b.setAttribute("fill", L0.cor);
 }
 $("cf").addEventListener("submit", async (e) => {
   e.preventDefault();
   const o = { color: $("cols").dataset.v, icon: $("icg").dataset.v };
   for (const k of ["name", "kind", "reward", "goal", "rules", "away_days", "away_msg", "bday_msg", "lat", "lng", "near_text", "bg_dim"]) o[k] = $("c_" + k).value;
-  for (const k of ["away_on", "bday_on", "ref_on"]) o[k] = $("c_" + k).checked;
+  for (const k of ["away_on", "bday_on", "ref_on", "logo_name"]) o[k] = $("c_" + k).checked;
   if (own !== undefined) o.icon_img = own;
   if (bg !== undefined) o.bg_img = bg;
+  if (lg !== undefined) o.logo_img = lg;
   $("sv").disabled = true; $("sv").textContent = "Salvando…";
   try { const r = await call("/api/painel?a=config", { method: "POST", data: o }); toast("Salvo!" + (r.atualizados ? " " + r.atualizados + " cartões atualizados." : "")); await load(); }
   catch (err) { toast(err.message, true); }
