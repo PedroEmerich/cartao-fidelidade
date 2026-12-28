@@ -189,9 +189,17 @@ function fit(file, w, h) {
     if (!file || !/^image\//.test(file.type)) return bad(new Error("Escolha uma imagem (PNG ou JPG)."));
     const im = new Image();
     im.onload = () => {
-      const s = Math.min(w / im.width, h / im.height, 1);
-      const c = document.createElement("canvas"); c.width = Math.round(im.width * s); c.height = Math.round(im.height * s);
-      const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(im, 0, 0, c.width, c.height);
+      // Trim transparent margins first, so the logo is exactly as big as what is drawn.
+      const t = document.createElement("canvas"); t.width = im.width; t.height = im.height;
+      const tx = t.getContext("2d"); tx.drawImage(im, 0, 0);
+      const px = tx.getImageData(0, 0, t.width, t.height).data;
+      let x0 = t.width, y0 = t.height, x1 = -1, y1 = -1;
+      for (let y = 0; y < t.height; y++) for (let x = 0; x < t.width; x++) if (px[(y * t.width + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      if (x1 < 0) { x0 = 0; y0 = 0; x1 = t.width - 1; y1 = t.height - 1; }
+      const sw = x1 - x0 + 1, sh = y1 - y0 + 1;
+      const s = Math.min(w / sw, h / sh, 1);
+      const c = document.createElement("canvas"); c.width = Math.round(sw * s); c.height = Math.round(sh * s);
+      const x = c.getContext("2d"); x.imageSmoothingQuality = "high"; x.drawImage(t, x0, y0, sw, sh, 0, 0, c.width, c.height);
       URL.revokeObjectURL(im.src);
       ok(c.toDataURL("image/png"));
     };
